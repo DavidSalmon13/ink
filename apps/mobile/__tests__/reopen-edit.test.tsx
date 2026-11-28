@@ -2,8 +2,17 @@
 // bumped version (no false conflict), and switching between two cached reopened quotes must show the second
 // quote's own items, not the first's. Also covers the Calculator tab press returning to a fresh calculator.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// These are heavy integration tests: each reopen chains several async query resolutions (settings, client,
+// the quote) and two save round-trips before everything settles. They finish in ~1-2s locally but spike past
+// Jest's default 5000ms per-test budget on a loaded CI runner, which flaked the whole suite (and kept main
+// red). Give the test a generous budget (20s) with a lower findBy/waitFor ceiling (8s) beneath it, so a slow
+// step can't consume the entire budget. Both only raise the max wait — assertions still resolve as soon as
+// the UI is ready, so passing runs stay fast.
+jest.setTimeout(20_000);
+configure({ asyncUtilTimeout: 8_000 });
 
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
