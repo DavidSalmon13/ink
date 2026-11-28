@@ -5,9 +5,8 @@ import { useApiClient } from '@/auth/AuthProvider';
 
 import { quoteDetailKey, quoteListKey } from './useSaveQuote';
 
-// `quoteDetailKey` is defined alongside the other quote keys in useSaveQuote (so the save flow can refresh it);
-// re-export it here where the detail query that owns it lives.
 export { quoteDetailKey };
+
 
 /**
  * A client's saved quotes for the card's Quotes tab (client-quotes AC1), newest-first as the API returns
