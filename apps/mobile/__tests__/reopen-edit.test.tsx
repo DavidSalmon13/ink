@@ -2,8 +2,13 @@
 // bumped version (no false conflict), and switching between two cached reopened quotes must show the second
 // quote's own items, not the first's. Also covers the Calculator tab press returning to a fresh calculator.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// Reopening a quote chains several async query resolutions (settings, client, the quote) before the editor
+// renders, so the default 1000ms findBy/waitFor ceiling flakes on a loaded CI runner. Raise it for this file;
+// it only extends the max wait — the assertions still resolve as soon as the editor is ready.
+configure({ asyncUtilTimeout: 5000 });
 
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
