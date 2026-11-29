@@ -1,0 +1,23 @@
+# Calendar & Appointments
+
+> Product: ../../mission.md
+> Status: planning
+> Created: 2026-11-29 · Roles planned: PM, Tech
+
+## Summary
+
+Aya schedules and manages appointments: a calendar/agenda view of what's booked, a center-screen
+new/edit modal, booking from a saved quote (description, price and duration pre-filled then editable),
+and cancel/postpone. "Completed" is never stored — it's computed from `startAt + duration < now` in
+Asia/Jerusalem. Saving an appointment auto-creates the Tattoo records that the completed-tattoos and
+My Data epics later read, so every linked record (tattoo, client card, monthly income) stays consistent.
+
+## Documents
+
+- [Product brief](product-brief.md)
+- [Tech plan](tech-plan.md)
+
+## Specs
+
+| Spec | Status | Branch |
+|---|---|---|
