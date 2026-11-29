@@ -278,9 +278,11 @@ class QuoteIT {
         UUID client = createClient("רוני אבן");
         createQuote(quote(client, "בלי תור", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
 
+        // The appointment table exists (V9, calendar-appointments epic), but saving a quote must never book
+        // one — an appointment is only created through the appointments API.
         assertThat(jdbc.queryForObject(
-                "select count(*) from information_schema.tables where table_name = 'appointment'", Long.class))
-                .as("no appointment table exists in this epic, so saving a quote cannot book one").isZero();
+                "select count(*) from appointment where client_id = ?", Long.class, client))
+                .as("saving a quote books no appointment").isZero();
     }
 
     // ---- AC3: versioned-write rules ------------------------------------------------------------
