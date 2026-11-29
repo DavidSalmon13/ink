@@ -8,14 +8,6 @@ import { formatHomeDate } from '@/ui/hebrewDate';
 
 const m = componentMetrics.home;
 
-/** Home.html `nav[aria-label="פעולות מרכזיות"]` — the four main actions, same targets as the tab bar. */
-const ACTIONS: readonly { label: string; icon: IconName; href: Href }[] = [
-  { label: 'מחשבון', icon: 'calculator', href: '/calculator' },
-  { label: 'ספריית סקיצות', icon: 'sketches', href: '/sketches' },
-  { label: 'לקוחות', icon: 'clients', href: '/clients' },
-  { label: 'יומן', icon: 'calendar', href: '/calendar' },
-];
-
 /** Home.html `nav[aria-label="ניווט משני"]` — the "עוד" grid, two per row. */
 const MORE: readonly { label: string; icon: IconName; href: Href }[] = [
   { label: 'גלריית עבודות', icon: 'gallery', href: '/gallery' },
@@ -39,7 +31,7 @@ export default function Home() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={{ paddingTop: insets.top, paddingBottom: t.spacing.xxl }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + t.spacing.xxl }}
     >
       {/* .top — date overline + wordmark, settings at the end */}
       <View
@@ -63,50 +55,6 @@ export default function Home() {
           </Text>
         </View>
         <IconButton icon="settings" accessibilityLabel="הגדרות" onPress={() => router.navigate('/settings')} />
-      </View>
-
-      {/* .tile ×4 */}
-      <View
-        accessibilityLabel="פעולות מרכזיות"
-        style={{ flexDirection: 'row', gap: m.gridGap, paddingHorizontal: pad }}
-      >
-        {ACTIONS.map((action) => (
-          <Pressable
-            key={action.label}
-            accessibilityRole="link"
-            accessibilityLabel={action.label}
-            onPress={() => router.navigate(action.href)}
-            style={({ pressed }) => ({
-              flex: 1,
-              minHeight: m.tileMinHeight,
-              alignItems: 'center',
-              gap: m.tileGap,
-              paddingVertical: m.tilePaddingVertical,
-              paddingHorizontal: m.tilePaddingHorizontal,
-              backgroundColor: c.surface,
-              borderWidth: t.borderWidth.hairline,
-              borderColor: c.border,
-              borderRadius: t.radii.lg,
-              opacity: pressed ? componentMetrics.pressedOpacity : 1,
-            })}
-          >
-            <View
-              style={{
-                width: m.wellSize,
-                height: m.wellSize,
-                borderRadius: m.wellRadius,
-                backgroundColor: c.primaryTint,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name={action.icon} size={m.wellIconSize} color="primary" />
-            </View>
-            <Text style={{ fontFamily: fontFace('600'), fontSize: m.tileFontSize, color: c.text, textAlign: 'center' }}>
-              {action.label}
-            </Text>
-          </Pressable>
-        ))}
       </View>
 
       {/* התורים הקרובים · היום — empty until the Calendar epic */}

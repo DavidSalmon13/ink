@@ -14,6 +14,6 @@ export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
 export { Modal, modalMaxWidth, type ModalProps } from './Modal';
 export { Toast, ToastProvider, useToast, type ToastKind, type ToastOptions, type ToastProps } from './Toast';
 export { EmptyArt, EmptyState, ErrorState, LoadingState, Skeleton, type EmptyStateProps, type ErrorStateProps, type LoadingStateProps, type SkeletonProps } from './States';
-export { TabBar, tabs, type TabName } from './TabBar';
+export { TopNav, navItems, type NavName } from './TopNav';
 export { PlaceholderScreen, type PlaceholderScreenProps } from './PlaceholderScreen';
 export { formatDayDate, formatMonthYear } from './hebrewDate';

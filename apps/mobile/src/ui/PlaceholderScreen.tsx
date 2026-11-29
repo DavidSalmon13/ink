@@ -24,9 +24,9 @@ export function PlaceholderScreen({ title, children }: PlaceholderScreenProps) {
     <ScrollView
       style={{ flex: 1, backgroundColor: t.colors.bg }}
       contentContainerStyle={{
-        paddingTop: insets.top + t.spacing.xs,
+        paddingTop: t.spacing.md,
         paddingHorizontal: t.spacing.screenPadding,
-        paddingBottom: t.spacing.xxl,
+        paddingBottom: insets.bottom + t.spacing.xxl,
         gap: t.spacing.lg,
       }}
     >

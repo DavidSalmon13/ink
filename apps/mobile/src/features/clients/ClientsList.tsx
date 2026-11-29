@@ -98,7 +98,7 @@ export function ClientsList({ onCreate, onSelect, selectedId = null }: ClientsLi
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.surface, paddingTop: insets.top + t.spacing.xs }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.surface, paddingTop: t.spacing.xs }}>
       <View
         style={{
           flexDirection: 'row',
@@ -127,6 +127,7 @@ export function ClientsList({ onCreate, onSelect, selectedId = null }: ClientsLi
         // A plain ScrollView: a solo studio's list is at most a few hundred rows, and no pagination (Out of Scope).
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: insets.bottom }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} />}
         >
           {clients.data?.map((item, i) => (

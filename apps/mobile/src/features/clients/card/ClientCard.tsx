@@ -114,7 +114,7 @@ export function ClientCard({ id, onGone, pane = false, onBack }: ClientCardProps
 
   const inset = pane ? t.spacing.xxxl : t.spacing.screenPadding;
   const frame = (children: ReactNode) => (
-    <View style={{ flex: 1, backgroundColor: t.colors.bg, paddingTop: insets.top + (pane ? t.spacing.sm : 0) }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.bg, paddingTop: pane ? t.spacing.sm : insets.top }}>
       {children}
     </View>
   );

@@ -319,7 +319,7 @@ function CalculatorEditor({ initialState, initialClient, editContext }: Calculat
 
   return (
     <QuoteSaveProvider initialClient={initialClient} editContext={editContext}>
-      <View style={{ flex: 1, backgroundColor: t.colors.bg, paddingTop: insets.top + t.spacing.xs }}>
+      <View style={{ flex: 1, backgroundColor: t.colors.bg, paddingTop: t.spacing.xs }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: insets.bottom + t.spacing.xxxl }}
@@ -354,9 +354,8 @@ function CalculatorEditor({ initialState, initialClient, editContext }: Calculat
 /** A full-screen frame for the edit-mode load states (the editor itself draws its own chrome once ready). */
 function EditLoadFrame({ children }: { children: ReactNode }) {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.bg, paddingTop: insets.top + t.spacing.xs }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.bg, paddingTop: t.spacing.xs }}>
       {children}
     </View>
   );
