@@ -15,10 +15,11 @@ export default function CalculatorTab() {
 
   useEffect(() => {
     if (!quoteId) return undefined;
-    // The screen's own navigation, not router.setParams: the press fires before the tab is focused, and the
-    // global router would clear the param on whichever screen is focused (the tab being left).
-    return navigation.addListener('tabPress' as never, () => {
-      if (!navigation.isFocused()) navigation.setParams({ quoteId: undefined } as never);
+    // A reopened quote (quoteId param) must not linger: once the user leaves the Calculator tab, drop the
+    // param so returning to it (via the top nav, which navigates with the router and emits no tabPress)
+    // lands on a fresh calculator. Uses the screen's own navigation.setParams, which targets this screen.
+    return navigation.addListener('blur', () => {
+      navigation.setParams({ quoteId: undefined } as never);
     });
   }, [navigation, quoteId]);
 

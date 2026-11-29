@@ -1,5 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { componentMetrics, fontFace, Text, useTheme } from '@/theme';
 import { Button, Card, EmptyState, Icon, IconButton, SectionHeader, type IconName } from '@/ui';
@@ -23,13 +24,14 @@ const MORE: readonly { label: string; icon: IconName; href: Href }[] = [
 export default function Home() {
   const t = useTheme();
   const c = t.colors;
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const pad = t.spacing.screenPadding;
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={{ paddingBottom: t.spacing.xxl }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + t.spacing.xxl }}
     >
       {/* .top — date overline + wordmark, settings at the end */}
       <View

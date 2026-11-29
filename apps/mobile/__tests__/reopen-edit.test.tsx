@@ -1,6 +1,8 @@
 // covers client-quotes AC3/AC4 regressions found in code review: saving a reopened quote twice must send the
 // bumped version (no false conflict), and switching between two cached reopened quotes must show the second
-// quote's own items, not the first's. Also covers the Calculator tab press returning to a fresh calculator.
+// quote's own items, not the first's. Also covers the Calculator tab
+// clearing a reopened quote on blur (so the top nav returns a fresh calculator); the "don't navigate while
+// already active" guard lives in TopNav.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -38,19 +40,17 @@ jest.mock('@/auth/AuthProvider', () => {
 });
 
 const mockSetParams = jest.fn();
-let mockFocused = false;
 let mockParams: { quoteId?: string } = {};
-let mockTabPress: (() => void) | null = null;
+let mockBlur: (() => void) | null = null;
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useRouter: () => ({ setParams: jest.fn(), push: jest.fn(), back: jest.fn() }),
   useNavigation: () => ({
     setParams: mockSetParams,
-    isFocused: () => mockFocused,
     addListener: (event: string, cb: () => void) => {
-      if (event === 'tabPress') mockTabPress = cb;
+      if (event === 'blur') mockBlur = cb;
       return () => {
-        if (mockTabPress === cb) mockTabPress = null;
+        if (mockBlur === cb) mockBlur = null;
       };
     },
   }),
@@ -165,8 +165,7 @@ function Providers({ children }: { children: ReactNode }) {
 
 beforeEach(() => {
   mockParams = {};
-  mockTabPress = null;
-  mockFocused = false;
+  mockBlur = null;
   mockSetParams.mockReset();
   stored = { [QUOTE_A]: quote(QUOTE_A, 'ורד'), [QUOTE_B]: quote(QUOTE_B, 'דרקון') };
   puts = [];
@@ -251,32 +250,22 @@ describe('reopen to edit (client-quotes AC3/AC4, review regressions)', () => {
     expect(items.map((it) => it.id)).toEqual([itemIdOf(QUOTE_A)]);
   });
 
-  it('coming back to the Calculator tab from another tab clears a reopened quote via the screen’s own navigation', async () => {
+  it('clears a reopened quote when the Calculator tab loses focus, so the top nav returns to a fresh calculator', async () => {
     mockParams = { quoteId: QUOTE_A };
     await render(<CalculatorTab />, { wrapper: Providers });
     await screen.findByLabelText('תיאור קעקוע 1');
 
-    mockFocused = false; // the press fires while another tab is still focused
-    expect(mockTabPress).not.toBeNull();
-    mockTabPress?.();
+    // Leaving the tab (blur) drops the param; the top nav navigates with the router and emits no tabPress.
+    expect(mockBlur).not.toBeNull();
+    mockBlur?.();
     expect(mockSetParams).toHaveBeenCalledWith({ quoteId: undefined });
   });
 
-  it('tapping the Calculator tab while already editing on it keeps the reopened quote (no lost edits)', async () => {
-    mockParams = { quoteId: QUOTE_A };
-    await render(<CalculatorTab />, { wrapper: Providers });
-    await screen.findByLabelText('תיאור קעקוע 1');
-
-    mockFocused = true;
-    mockTabPress?.();
-    expect(mockSetParams).not.toHaveBeenCalled();
-  });
-
-  it('pressing the Calculator tab on a fresh calculator leaves the params alone', async () => {
+  it('registers no reset on a fresh calculator (no reopened quote), leaving the params alone', async () => {
     await render(<CalculatorTab />, { wrapper: Providers });
     await screen.findByLabelText('זמן משוער');
 
-    mockTabPress?.();
+    expect(mockBlur).toBeNull();
     expect(mockSetParams).not.toHaveBeenCalled();
   });
 
