@@ -21,3 +21,4 @@ My Data epics later read, so every linked record (tattoo, client card, monthly i
 
 | Spec | Status | Branch |
 |---|---|---|
+| [2026-11-29-appointment-api](specs/2026-11-29-appointment-api/spec.md) | shaped | feat/calendar-appointments/appointment-api |
