@@ -15,5 +15,5 @@
 
 ## Verification
 
-- [ ] T7 Make the T1 ITs pass and fill any missing AC coverage; mobile typecheck/lint/test green (testing skill) (AC9)
+- [x] T7 Make the T1 ITs pass and fill any missing AC coverage; mobile typecheck/lint/test green (testing skill) (AC9)
 - [ ] T8 Run QA against acceptance criteria (qa skill)
