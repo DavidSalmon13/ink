@@ -1,7 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Client } from '@/api/clients';
 import { Text, useTheme } from '@/theme';
@@ -52,7 +51,6 @@ export interface ClientsListProps {
  */
 export function ClientsList({ onCreate, onSelect, selectedId = null }: ClientsListProps) {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const inset = width >= WIDE_MIN_WIDTH ? t.spacing.xl : t.spacing.screenPadding;
 
@@ -98,7 +96,7 @@ export function ClientsList({ onCreate, onSelect, selectedId = null }: ClientsLi
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.surface, paddingTop: insets.top + t.spacing.xs }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.surface, paddingTop: t.spacing.xs }}>
       <View
         style={{
           flexDirection: 'row',

@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClientCard, ClientFormModal, ClientsList, WIDE_MIN_WIDTH } from '@/features/clients';
 import { useTheme } from '@/theme';
@@ -18,7 +17,6 @@ const LIST_PANE_WIDTH = 340;
 export default function ClientsTab() {
   const router = useRouter();
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_MIN_WIDTH;
   const [selected, setSelected] = useState<string | null>(null);
@@ -57,11 +55,7 @@ export default function ClientsTab() {
           // Keyed per client, so switching rows resets the tab and closes any open sheet.
           <ClientCard key={selected} id={selected} pane onGone={() => setSelected(null)} />
         ) : (
-          <EmptyState
-            card={false}
-            title="בחרו לקוח מהרשימה"
-            style={{ flex: 1, paddingTop: insets.top }}
-          />
+          <EmptyState card={false} title="בחרו לקוח מהרשימה" style={{ flex: 1 }} />
         )}
       </View>
       {createModal}

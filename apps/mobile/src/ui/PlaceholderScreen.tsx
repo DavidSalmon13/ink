@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useTheme } from '@/theme';
 
@@ -19,12 +18,11 @@ export type PlaceholderScreenProps = {
  */
 export function PlaceholderScreen({ title, children }: PlaceholderScreenProps) {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: t.colors.bg }}
       contentContainerStyle={{
-        paddingTop: insets.top + t.spacing.xs,
+        paddingTop: t.spacing.md,
         paddingHorizontal: t.spacing.screenPadding,
         paddingBottom: t.spacing.xxl,
         gap: t.spacing.lg,
