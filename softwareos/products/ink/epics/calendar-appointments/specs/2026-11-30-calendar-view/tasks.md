@@ -3,6 +3,7 @@
 > Epic: calendar-appointments
 > Spec: 2026-11-30-calendar-view
 > Branch: feat/calendar-appointments/calendar-view
+> PR: https://github.com/DavidSalmon13/ink/pull/92
 
 ## Data & time
 
@@ -20,7 +21,7 @@
       positioned appts labelled by client name (resolved via a cached clients lookup in `useCalendar.ts`,
       neutral fallback), cancelled styling + "בוטל — לא נכלל בהכנסות", now-line, inert "תור חדש" + appt press,
       loading/error/empty states (AC1–AC7)
-- [ ] T4 iPad week view (`Calendar.ipad.html`) in `CalendarScreen` via the repo's iPhone/iPad split:
+- [x] T4 iPad week view (`Calendar.ipad.html`) in `CalendarScreen` via the repo's iPhone/iPad split:
       sidebar (title, inert "תור חדש", month prev/next, mini-month with selected-day/week highlight, "היום"
       list) + 7-column week grid with positioned appts labelled by client name (shared name map) + now-line
       + day/week/month toggle (un-mocked modes inert) + states (AC1, AC3–AC7)

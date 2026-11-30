@@ -123,3 +123,34 @@ export function formatIsraelTime(iso: string): string {
 export function israelDayNumber(date: Date): number {
   return israelClock(date).day;
 }
+
+/** The Israel calendar month (`year`, 1-based `month`) containing `date` — drives the iPad mini-month. */
+export function israelMonth(date: Date): { year: number; month: number } {
+  const { year, month } = israelClock(date);
+  return { year, month };
+}
+
+/** 00:00 Israel of the first day of the month `delta` months from `date`'s Israel month (mini-month nav). */
+export function addIsraelMonths(date: Date, delta: number): Date {
+  const { year, month } = israelMonth(date);
+  const index = month - 1 + delta; // 0-based month index, may be out of range
+  const y = year + Math.floor(index / 12);
+  const m = ((index % 12) + 12) % 12;
+  return startOfIsraelDayUtc(y, m + 1, 1);
+}
+
+/**
+ * The iPad mini-month grid (Sunday-first) for `date`'s Israel month: leading `null`s pad the first row to
+ * the weekday of the 1st, then each day as its 00:00 Israel instant. Pure calendar math — no appointment
+ * data (the mockup's mini-month carries none).
+ */
+export function monthGridCells(date: Date): (Date | null)[] {
+  const { year, month } = israelMonth(date);
+  const firstWeekday = israelWeekday(year, month, 1);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cells: (Date | null)[] = Array.from({ length: firstWeekday }, () => null);
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    cells.push(startOfIsraelDayUtc(year, month, day));
+  }
+  return cells;
+}
