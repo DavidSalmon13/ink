@@ -9,7 +9,7 @@
 - [x] T1 `src/features/calendar/calendarDates.ts`: Asia/Jerusalem helpers — Sunday-start week/day range for
       the API query, month label, hour-grid position (top/height from startAt+durationMinutes in 09:00–19:00),
       now-line offset. Reuse `APP_TIME_ZONE` from `@/ui/hebrewDate` (AC2, AC4)
-- [ ] T2 `src/features/calendar/useCalendar.ts`: TanStack Query hook keyed `['appointments','range',from,to]`
+- [x] T2 `src/features/calendar/useCalendar.ts`: TanStack Query hook keyed `['appointments','range',from,to]`
       over `listAppointmentsByRange`, `keepPreviousData`; exposes appointments + status; reuses server `passed`
       (AC2, AC5)
 
