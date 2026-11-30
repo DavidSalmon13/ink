@@ -21,4 +21,4 @@ My Data epics later read, so every linked record (tattoo, client card, monthly i
 
 | Spec | Status | Branch |
 |---|---|---|
-| [2026-11-29-appointment-api](specs/2026-11-29-appointment-api/spec.md) | in-progress | feat/calendar-appointments/appointment-api |
+| [2026-11-29-appointment-api](specs/2026-11-29-appointment-api/spec.md) | in-progress | feat/calendar-appointments/appointment-api · [#91](https://github.com/DavidSalmon13/ink/pull/91) |

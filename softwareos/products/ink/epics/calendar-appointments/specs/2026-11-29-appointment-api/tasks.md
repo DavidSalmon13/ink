@@ -3,6 +3,7 @@
 > Epic: calendar-appointments
 > Spec: 2026-11-29-appointment-api
 > Branch: feat/calendar-appointments/appointment-api
+> PR: https://github.com/DavidSalmon13/ink/pull/91
 > Reviewed: 2026-11-30 APPROVE
 > SecurityReviewed: 2026-11-30 APPROVE
 
