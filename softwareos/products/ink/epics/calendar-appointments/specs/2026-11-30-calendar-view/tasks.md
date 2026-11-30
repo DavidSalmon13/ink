@@ -30,7 +30,7 @@
 
 ## Verification
 
-- [ ] T6 Jest + @testing-library/react-native tests `apps/mobile/__tests__/calendar.test.tsx`: day renders
+- [x] T6 Jest + @testing-library/react-native tests `apps/mobile/__tests__/calendar.test.tsx`: day renders
       its appointments, client-name label + fallback, cancelled text/styling, now-line on today only,
       loading/error/empty, inert button/toggle (testing skill) (AC1–AC8)
 - [ ] T7 Run QA against acceptance criteria (qa skill) (AC1–AC8)
