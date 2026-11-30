@@ -31,7 +31,9 @@ appointments are out of scope — this spec only displays.
    using tokens only, in light and dark mode.
 2. AC2: Appointments for the visible day/week are loaded from the appointment API by date range
    (`listAppointmentsByRange`, Asia/Jerusalem day boundaries) and positioned on the hourly timeline
-   (09:00–19:00) by `startAt` and `durationMinutes`.
+   (09:00–19:00) by `startAt` and `durationMinutes`. Each block is labelled with the client's name,
+   resolved on the device from the cached clients list by `clientId` (a neutral fallback shows until
+   the name loads or when the client is missing).
 3. AC3: A cancelled appointment is shown dashed and struck-through with the mockup's text
    ("בוטל — לא נכלל בהכנסות" on iPhone, "בוטל" on iPad) — status conveyed by text, never color alone.
 4. AC4: A "now" line marks the current Asia/Jerusalem time on today's column/timeline and appears on no
@@ -54,16 +56,22 @@ appointments are out of scope — this spec only displays.
     the API query, month label, hour-grid positioning (top/height from `startAt`+`durationMinutes` within
     the 09:00–19:00 window), and the now-line offset. Imports `APP_TIME_ZONE` from `@/ui/hebrewDate`;
     does not modify that file.
-  - `useCalendar.ts` — TanStack Query hook keyed `['appointments','range',from,to]` over
-    `listAppointmentsByRange(api, from, to)` with `keepPreviousData`; exposes appointments + query status.
-    Reuses the server `passed` flag; never recomputes "passed".
+  - `useCalendar.ts` — TanStack Query hooks: `useWeekAppointments` keyed `['appointments','range',from,to]`
+    over `listAppointmentsByRange(api, from, to)` with `keepPreviousData` (exposes appointments + status,
+    reuses the server `passed` flag, never recomputes "passed"); and a cached client-name lookup that reuses
+    the clients-list query/cache (`listClients`, key `['clients','list','']`) and exposes a `clientId → name`
+    map — the appointment payload carries only `clientId`, so the calendar joins the name on the device
+    rather than keeping its own copy of the roster.
   - `CalendarScreen.tsx` — renders the iPhone day view and the iPad week view, following the repo's
-    existing iPhone/iPad responsive split (as `clients`/`client-card` do). Uses `src/ui` state components,
-    `useTheme()` tokens, logical RTL edges, isolated LTR runs for times. "תור חדש" + appointment press are
-    no-op/TODO; un-mocked toggle modes inert.
+    existing iPhone/iPad responsive split (as `clients`/`client-card` do). Each appointment block shows the
+    client name from the `clientId → name` map, with a neutral fallback ("לקוח/ה") while it loads or if the
+    client is missing. Uses `src/ui` state components, `useTheme()` tokens, logical RTL edges, isolated LTR
+    runs for times. "תור חדש" + appointment press are no-op/TODO; un-mocked toggle modes inert.
 - **Data flow:** one week-range query backs both platforms — iPhone filters it to the selected day and
   derives strip dots; iPad renders the week grid and filters "today" for the sidebar list. The iPad
-  mini-month is pure calendar math (no per-day appointment data in the mockup).
+  mini-month is pure calendar math (no per-day appointment data in the mockup). Appointment payloads
+  carry only `clientId`; the name on each block is joined on the device from the cached clients list
+  (shared with the Clients tab), never fetched per appointment.
 - **No writes, no money, no tattoo/income side effects** — all deferred to later specs/epics.
 
 ## Out of Scope
@@ -87,3 +95,4 @@ appointments are out of scope — this spec only displays.
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-11-30 | David Schwartzman | created | Initial shaping (Both; mocked views only, editor entry points inert) | — |
+| 2026-12-01 | David Schwartzman | change | Resolve the client name shown on each appointment block on the device from the cached clients list by `clientId` — the appointment-api payload carries only `clientId`, not a name, but the mockups label every block with the client's name | — |

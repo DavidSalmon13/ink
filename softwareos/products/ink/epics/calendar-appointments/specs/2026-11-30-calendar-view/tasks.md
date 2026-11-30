@@ -15,20 +15,21 @@
 
 ## Screen
 
-- [ ] T3 `src/features/calendar/CalendarScreen.tsx` — iPhone day view (`Calendar.html`): header, day/week
+- [x] T3 `src/features/calendar/CalendarScreen.tsx` — iPhone day view (`Calendar.html`): header, day/week
       toggle (week inert), week-day strip with appointment dots + day select, 09:00–19:00 timeline with
-      positioned appts, cancelled styling + "בוטל — לא נכלל בהכנסות", now-line, inert "תור חדש" + appt press,
+      positioned appts labelled by client name (resolved via a cached clients lookup in `useCalendar.ts`,
+      neutral fallback), cancelled styling + "בוטל — לא נכלל בהכנסות", now-line, inert "תור חדש" + appt press,
       loading/error/empty states (AC1–AC7)
 - [ ] T4 iPad week view (`Calendar.ipad.html`) in `CalendarScreen` via the repo's iPhone/iPad split:
       sidebar (title, inert "תור חדש", month prev/next, mini-month with selected-day/week highlight, "היום"
-      list) + 7-column week grid with positioned appts + now-line + day/week/month toggle (un-mocked modes
-      inert) + states (AC1, AC3–AC7)
+      list) + 7-column week grid with positioned appts labelled by client name (shared name map) + now-line
+      + day/week/month toggle (un-mocked modes inert) + states (AC1, AC3–AC7)
 - [ ] T5 `apps/mobile/app/(tabs)/calendar.tsx`: replace the app-shell `<PlaceholderScreen>` body with
       `<CalendarScreen/>` (AC1)
 
 ## Verification
 
 - [ ] T6 Jest + @testing-library/react-native tests `apps/mobile/__tests__/calendar.test.tsx`: day renders
-      its appointments, cancelled text/styling, now-line on today only, loading/error/empty, inert
-      button/toggle (testing skill) (AC1–AC8)
+      its appointments, client-name label + fallback, cancelled text/styling, now-line on today only,
+      loading/error/empty, inert button/toggle (testing skill) (AC1–AC8)
 - [ ] T7 Run QA against acceptance criteria (qa skill) (AC1–AC8)

@@ -111,3 +111,15 @@ export function nowMinutesFromTimelineStart(now: Date = new Date()): number {
 export function isSameIsraelDay(a: Date, b: Date): boolean {
   return israelDayKey(a.toISOString()) === israelDayKey(b.toISOString());
 }
+
+/** "HH:MM" of an instant as seen in Israel — an appointment's start time on its block. */
+export function formatIsraelTime(iso: string): string {
+  const { hour, minute } = israelClock(new Date(iso));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(hour)}:${pad(minute)}`;
+}
+
+/** The day-of-month (1–31) of an Israel-local date — the number shown on a week-strip cell. */
+export function israelDayNumber(date: Date): number {
+  return israelClock(date).day;
+}
