@@ -3,6 +3,8 @@
 > Epic: calendar-appointments
 > Spec: 2026-11-29-appointment-api
 > Branch: feat/calendar-appointments/appointment-api
+> Reviewed: 2026-11-30 APPROVE
+> SecurityReviewed: 2026-11-30 APPROVE
 
 ## Schema & API
 
@@ -16,4 +18,4 @@
 ## Verification
 
 - [x] T7 Make the T1 ITs pass and fill any missing AC coverage; mobile typecheck/lint/test green (testing skill) (AC9)
-- [ ] T8 Run QA against acceptance criteria (qa skill)
+- [x] T8 Run QA against acceptance criteria (qa skill) — PASS WITH NOTES (qa-report.md, 2026-11-30)
