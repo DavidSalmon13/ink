@@ -1,6 +1,6 @@
-import { PlaceholderScreen } from '@/ui';
+import { CalendarScreen } from '@/features/calendar';
 
-/** Placeholder until its own epic builds the real screen (app-shell AC9). */
+/** The יומן tab — the read-only calendar (calendar-view). iPhone day view / iPad week view. */
 export default function CalendarTab() {
-  return <PlaceholderScreen title="יומן" />;
+  return <CalendarScreen />;
 }

@@ -25,7 +25,7 @@
       sidebar (title, inert "תור חדש", month prev/next, mini-month with selected-day/week highlight, "היום"
       list) + 7-column week grid with positioned appts labelled by client name (shared name map) + now-line
       + day/week/month toggle (un-mocked modes inert) + states (AC1, AC3–AC7)
-- [ ] T5 `apps/mobile/app/(tabs)/calendar.tsx`: replace the app-shell `<PlaceholderScreen>` body with
+- [x] T5 `apps/mobile/app/(tabs)/calendar.tsx`: replace the app-shell `<PlaceholderScreen>` body with
       `<CalendarScreen/>` (AC1)
 
 ## Verification
