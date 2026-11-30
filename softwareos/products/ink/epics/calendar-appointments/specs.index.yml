@@ -14,3 +14,11 @@ specs:
       - apps/api/src/main/java/app/ink/api/appointment/**
       - apps/api/src/main/resources/db/migration/V9__appointment.sql
       - apps/mobile/src/api/appointments.ts
+  - folder: 2026-11-30-calendar-view
+    slug: calendar-view
+    status: shaped
+    branch: feat/calendar-appointments/calendar-view
+    covers:
+      - /calendar
+      - apps/mobile/src/features/calendar/**
+      - apps/mobile/app/(tabs)/calendar.tsx
