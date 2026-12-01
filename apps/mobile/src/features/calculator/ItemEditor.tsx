@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import type { Settings } from '@/api/settings';
 import {
@@ -75,6 +75,8 @@ export function ItemEditor({ item, settings, index, onChange, onRemove }: ItemEd
   const hint = calibrationHint(estimate, settings.calibrationPoints);
   const minutesValue = item.minutesOverride ?? String(estimate);
   const designRate = Math.round(settings.designHourlyRateAgorot / 100);
+  // A real manual override is in effect (an empty field reads as "use the estimate", so it doesn't count).
+  const overridden = item.minutesOverride != null && item.minutesOverride.trim() !== '';
 
   return (
     <Card style={{ padding: 14, gap: t.spacing.md }}>
@@ -160,9 +162,22 @@ export function ItemEditor({ item, settings, index, onChange, onRemove }: ItemEd
           <Text variant="callout" color="textMuted">
             {hint}
           </Text>
-          <Text variant="callout" color="textMuted">
-            אפשר לערוך ידנית
-          </Text>
+          {overridden ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="חזרה לאומדן"
+              onPress={() => onChange({ minutesOverride: null })}
+              hitSlop={8}
+            >
+              <Text variant="callout" style={{ color: c.primary, fontFamily: fontFace('600') }}>
+                חזרה לאומדן
+              </Text>
+            </Pressable>
+          ) : (
+            <Text variant="callout" color="textMuted">
+              אפשר לערוך ידנית
+            </Text>
+          )}
         </View>
       </View>
     </Card>

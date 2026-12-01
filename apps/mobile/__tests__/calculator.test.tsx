@@ -198,3 +198,61 @@ describe('copy quote', () => {
     expect(screen.getByRole('button', { name: 'שמירת הצעה' })).toBeDisabled();
   });
 });
+
+// ---- Aya feedback 2026-12-01: hard placement, clear-override, reset-all (AC4, AC8) --------------
+
+describe('Aya feedback', () => {
+  it('raises the estimate and the price when a hard-tier placement is chosen (AC4)', async () => {
+    const field = await renderCalculator();
+    // Default M · simple · none · forearm (easy tier): estimate 60, base = total = 515 ₪.
+    expect(field).toHaveDisplayValue('60');
+    expect(screen.getAllByText(money(51500)).length).toBeGreaterThan(0);
+
+    // צלעות (ribs) is a hard-tier chip (×1.25): roundUpTo5(75 × 0.8 × 1.25) = 75 → base = total = 597.50 ₪.
+    await fireEvent.press(screen.getByRole('togglebutton', { name: 'צלעות' }));
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('75');
+    expect(screen.getAllByText(money(59750)).length).toBeGreaterThan(0);
+    // The cheaper easy-tier price is gone — the hard placement moved the number up.
+    expect(screen.queryByText(money(51500))).not.toBeOnTheScreen();
+  });
+
+  it('"חזרה לאומדן" clears a manual minutes override back to the estimate (AC4)', async () => {
+    const field = await renderCalculator();
+    expect(field).toHaveDisplayValue('60');
+    // The affordance only appears once the minutes are overridden.
+    expect(screen.queryByLabelText('חזרה לאומדן')).not.toBeOnTheScreen();
+
+    await fireEvent.changeText(field, '90');
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('90');
+    expect(screen.getByText(minutes(90))).toBeOnTheScreen(); // the visit follows the override
+
+    await fireEvent.press(screen.getByLabelText('חזרה לאומדן'));
+    // Reverted: the field shows the estimate again, the affordance is gone, the visit follows the estimate.
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('60');
+    expect(screen.queryByLabelText('חזרה לאומדן')).not.toBeOnTheScreen();
+    expect(screen.getByText(minutes(60))).toBeOnTheScreen();
+  });
+
+  it('"reset all" clears items and options back to a fresh single item after confirmation (AC8)', async () => {
+    const field = await renderCalculator();
+
+    // Dirty the calculator: override the first item, add a second tattoo, add a discount.
+    await fireEvent.changeText(field, '120');
+    await fireEvent.press(screen.getByRole('button', { name: 'קעקוע נוסף' }));
+    await fireEvent.changeText(screen.getByLabelText('סכום הנחה'), '10');
+    expect(screen.getByLabelText('תיאור קעקוע 2')).toBeOnTheScreen();
+    expect(screen.getAllByLabelText('זמן משוער')[0]).toHaveDisplayValue('120');
+
+    // The reset is destructive, so it asks to confirm before clearing.
+    await fireEvent.press(screen.getByRole('button', { name: 'איפוס המחשבון' }));
+    expect(screen.getByText('לאפס את המחשבון?')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'איפוס' }));
+
+    // Back to defaults: one item, estimate 60, no discount, base = total = 515 ₪, with the confirmation toast.
+    expect(screen.queryByLabelText('תיאור קעקוע 2')).not.toBeOnTheScreen();
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('60');
+    expect(screen.getByLabelText('סכום הנחה')).toHaveDisplayValue('');
+    expect(screen.getAllByText(money(51500)).length).toBeGreaterThan(0);
+    expect(await screen.findByText('המחשבון אופס')).toBeOnTheScreen();
+  });
+});

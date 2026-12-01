@@ -29,7 +29,8 @@ export type CalculatorAction =
   | { type: 'addItem' }
   | { type: 'removeItem'; id: string }
   | { type: 'patchItem'; id: string; patch: Partial<ItemState> }
-  | { type: 'patchOptions'; patch: Partial<OptionsState> };
+  | { type: 'patchOptions'; patch: Partial<OptionsState> }
+  | { type: 'reset' };
 
 /** A fresh calculator: one empty tattoo, no extra needles, no discount, no manual price. */
 export function initCalculatorState(): CalculatorState {
@@ -61,6 +62,10 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       };
     case 'patchOptions':
       return { ...state, options: { ...state.options, ...action.patch } };
+    case 'reset':
+      // Start over: one empty tattoo, default options, id counter reset (client-quotes AC3 edit mode
+      // reseeds via `key`, so a reset here always returns a fresh calculator).
+      return initCalculatorState();
     default:
       return state;
   }

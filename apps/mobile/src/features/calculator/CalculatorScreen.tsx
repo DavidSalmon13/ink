@@ -20,6 +20,7 @@ import { componentMetrics as cm, fontFace, Num, Text, useTheme } from '@/theme';
 import { Button, ErrorState, Field, Icon, IconButton, LoadingState, SegmentedControl, useToast, type Segment } from '@/ui';
 
 import { ItemEditor } from './ItemEditor';
+import { ResetCalculatorDialog } from './ResetCalculatorDialog';
 import { Summary } from './Summary';
 import { copyQuoteText } from './copyQuoteText';
 import {
@@ -264,6 +265,7 @@ function CalculatorEditor({ initialState, initialClient, editContext }: Calculat
   const settings = useSettings();
   const toast = useToast();
   const [state, dispatch] = useReducer(calculatorReducer, initialState);
+  const [resetOpen, setResetOpen] = useState(false);
 
   let body: ReactNode = null;
   if (settings.data === undefined) {
@@ -332,13 +334,35 @@ function CalculatorEditor({ initialState, initialClient, editContext }: Calculat
               paddingHorizontal: t.spacing.screenPadding,
             }}
           >
-            <View style={{ paddingTop: t.spacing.sm, paddingBottom: t.spacing.md }}>
-              <Text variant="overline" color="textMuted">
-                הצעת מחיר לביקור
-              </Text>
-              <Text variant="title1" accessibilityRole="header">
-                מחשבון
-              </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'flex-end',
+                justifyContent: 'space-between',
+                paddingTop: t.spacing.sm,
+                paddingBottom: t.spacing.md,
+              }}
+            >
+              <View>
+                <Text variant="overline" color="textMuted">
+                  הצעת מחיר לביקור
+                </Text>
+                <Text variant="title1" accessibilityRole="header">
+                  מחשבון
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="איפוס המחשבון"
+                onPress={() => setResetOpen(true)}
+                hitSlop={8}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.xxs }}
+              >
+                <Icon name="trash" size={18} color="textMuted" />
+                <Text variant="callout" color="textMuted">
+                  איפוס
+                </Text>
+              </Pressable>
             </View>
             <View style={{ paddingBottom: t.spacing.lg }}>
               <ClientPickerSlot />
@@ -346,6 +370,16 @@ function CalculatorEditor({ initialState, initialClient, editContext }: Calculat
             {body}
           </View>
         </ScrollView>
+        {resetOpen ? (
+          <ResetCalculatorDialog
+            onCancel={() => setResetOpen(false)}
+            onConfirm={() => {
+              dispatch({ type: 'reset' });
+              setResetOpen(false);
+              toast.show('המחשבון אופס');
+            }}
+          />
+        ) : null}
       </View>
     </QuoteSaveProvider>
   );

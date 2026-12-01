@@ -1,41 +1,39 @@
 # QA Report — Calculator Preview
 
 > Spec: spec.md
-> Date: 2026-11-25 · QA by: David Schwartzman · Mode: setup
+> Date: 2026-12-01 · QA by: David Schwartzman · Mode: setup
 > Verdict: PASS WITH NOTES
 
 ## Acceptance Criteria
 
 | AC | Criterion | Result | Evidence |
 |---|---|---|---|
-| AC1 | Pure, dependency-free `src/pricing` computes estimate/visitMinutes/base/design/extras/subtotal/computed/final in integer agorot | pass | `src/pricing/__tests__/pricing.test.ts` (reads the shared vectors) — 42 pricing tests green; `src/pricing/calc.ts:30` (`calcQuote`), `roundUpTo5.ts`, float-guard case passes |
-| AC2 | `fixtures/pricing-vectors.json` holds seeded settings + `cases` incl. calibration checks, mockup→1,000 ₪, float-error, 15-min floor, %/₪ discounts, override; unit tests read it | pass | `fixtures/pricing-vectors.json:1` (settings + 10 cases + round/estimate/calibration/hint vectors); pricing tests iterate every case and pass |
-| AC3 | `nearestCalibration` (ties→fewer minutes) + English→Hebrew label map renders "דומה: … ≈ … דק׳" | pass | `src/pricing/calibration.ts:7`,`:35`; hint vectors in fixture pass; `__tests__/calculator.test.tsx` "similar hint" asserts "דומה: ורד ≈ 60 דק׳" from the pre-override estimate |
-| AC4 | Item card matches `Calculator.html` `.item` — size/detail/shading/design-source segmented controls, placement chips, conditional שעות עיצוב, estimate field + override + hint; live recompute; add/remove | pass | `src/features/calculator/ItemEditor.tsx:70`; `__tests__/calculator.test.tsx` "item editor" — prefill 60, recompute to 105 on detail change, override drives visit time, add/remove via "קעקוע נוסף"/"הסרת הקעקוע" |
-| AC5 | "אפשרויות נוספות" (needle stepper, %/₪ discount + helper, manual price) + Summary card with rows hidden at zero, minimum-fee helper, LTR number runs | pass | `src/features/calculator/CalculatorScreen.tsx` (`MoreOptions`/`Stepper`/`UnitInput`), `Summary.tsx`; calculator tests: amount discount (−95 ₪ → 420 ₪), percent (463.50 ₪), manual price (300 ₪); numbers via `Num`/`ltrIsolate` |
-| AC6 | "העתקת הצעה" copies itemized Hebrew text + toast "ההצעה הועתקה"; no client, nothing saved, no "שמירת הצעה" | pass | `src/features/calculator/copyQuoteText.ts:24`; calculator test "copy quote" asserts the exact multi-line string, the toast, and `queryByRole('button',{name:'שמירת הצעה'})` absent |
-| AC7 | Fidelity: `src/ui` + tokens only, logical start/end, light+dark, matches `Calculator.html` on iPhone; iPad reuses capped/centered layout; loading/error+retry; **Aya approves copy + prices 3 real visits** | not verifiable | Code parts pass by inspection: no hex/left/right in `CalculatorScreen.tsx`/`Summary.tsx` (grep clean), components from `@/ui` + theme, `CalculatorScreen.tsx:~230` loading/`ErrorState` with retry, iPad `CALC_MAX_WIDTH` cap. **Pending: the screenshot comparison (T9) and Aya's human sign-off (T10) are not yet done.** |
+| AC1 | Pure, dependency-free `src/pricing` computes minutes + every agorot line (estimate, visit, base, design, extras, subtotal, computed, final) | pass | `src/pricing/__tests__/pricing.test.ts` green; `estimate.ts`, `calc.ts`, `roundUpTo5.ts` take a `Settings` value, no React/network |
+| AC2 | `fixtures/pricing-vectors.json` holds seed defaults + `cases` (calibration checks, 1,000 ₪ mockup, float-error, 15-min floor, %/₪ discounts, override, hard-placement ×1.25); unit tests read it | pass | `pricing.test.ts` reads the vectors and passes every case incl. the hard-placement case (T13) |
+| AC3 | `nearestCalibration` + English→Hebrew label map renders "דומה: &lt;label&gt; ≈ &lt;n&gt; דק׳" from pre-override minutes | pass | `calculator.test.tsx` "shows the similar hint from the pre-override estimate" → `דומה: ורד ≈ 60 דק׳`; Aya confirmed the nearest-point rule (T10) |
+| AC4 | `.item` editor: size/detail/shading/design-source controls, placement chips incl. hard tier, conditional שעות עיצוב, זמן משוער + override + hint + "חזרה לאומדן"; live recompute; add/remove | pass | `calculator.test.tsx` item-editor + "Aya feedback" blocks: live recompute, override+hint, add/remove, hard placement raises price, "חזרה לאומדן" clears override |
+| AC5 | "אפשרויות נוספות" (needle stepper, %/₪ discount, מחיר ידני) + summary rows; zero rows hidden; isolated LTR numbers | pass | `calculator.test.tsx` options/summary block: amount + percent discount, manual-price override drive the summary |
+| AC6 | "העתקת הצעה" copies itemized Hebrew text + toast "ההצעה הועתקה"; no client, nothing saved | pass | `calculator.test.tsx` copy block asserts exact clipboard string + toast; Aya approved the copy text (T10) |
+| AC7 | Tokens-only, logical start/end, light+dark; matches `Calculator.html` iPhone; iPad reuses; loading/error(retry) states; Aya approves + prices 3 real visits | pass | Inspection: `CalculatorScreen.tsx` wires `LoadingState`/`ErrorState`(retry) via `useSettings`; tokens via theme. T9 screenshots — iPhone + iPad parity confirmed. T10 — Aya approved + priced 3 real past visits |
+| AC8 | Clearly-labeled, confirm-guarded reset returns the calculator to a fresh single-item state (items, overrides, options) | pass | `calculator.test.tsx` "reset all" test: confirm dialog "לאפס את המחשבון?" then back to one item, estimate 60, discount cleared; `calculatorState.ts` `reset` → `initCalculatorState()` |
 
 ## Checks Run
 
-- build: n/a — Expo app has no separate build step for QA (lint + typecheck + tests are the gates)
-- lint: `npx expo lint` — pass
+- build: n/a (Expo app — no build step in QA; Metro/EAS not exercised)
+- lint: `npx eslint .` — pass (0 errors, 26 `import/first` warnings on test files, pre-existing)
 - typecheck: `npx tsc --noEmit` — pass
-- tests: `npx jest` — **213 passed, 1 failed** (214 total). The single failure is `__tests__/theme/gen-theme.test.ts`, a pre-existing CRLF/whitespace mismatch in the committed `tokens.generated.ts`; confirmed failing on the pre-change (stashed) tree, unrelated to this spec. Scoped `src/pricing` + `__tests__/calculator.test.tsx`: 49 passed.
+- tests: `npx jest` — 259 passed, 1 failed, 260 total (the one failure is unrelated — see Notes). Spec-scoped: `npx jest src/pricing __tests__/calculator.test.tsx` — 54 passed, 0 failed
 
 ## Issues Found
 
 | # | Severity | Issue | Route |
 |---|---|---|---|
-| 1 | low | AC7 visual-fidelity screenshot pass not done | complete T9 (needs simulator) |
-| 2 | low | AC7 human sign-off (Aya approves copy + prices 3 real visits) not done | complete T10 (human) |
-| 3 | low | Pre-existing `gen-theme.test.ts` failure (CRLF in `tokens.generated.ts`), outside this spec | note only — not this spec's defect |
+| 1 | low | `__tests__/theme/gen-theme.test.ts` fails on a CRLF/line-ending mismatch in `src/theme/tokens.generated.ts` — a Windows line-ending artifact, outside this spec's scope (theme infra), not touched by this work | Separate fix: `npm run gen:theme` + line-ending normalization; owned by foundation/design-system, not this spec |
+| 2 | low | `src/pricing/estimate.ts:24-28` JSDoc is now stale — says the hard tier "has no chips yet (spec Out of Scope)", but T12 added the hard chips | Minor cleanup; optional follow-up |
 
 ## Notes
 
-- Verdict is **PASS WITH NOTES** under setup-mode rules: every testable AC (AC1–AC6) passes with test or inspection evidence; AC7 is `not verifiable` only in its screenshot (T9) and human-approval (T10) parts — its code-level requirements (tokens-only, logical edges, loading/error+retry, iPad layout) pass by inspection.
-- Open tasks remaining: **T9** (screenshots iPhone+iPad vs `Calculator.html`, record deviations), **T10** (HUMAN — Aya's approval), **T11** (this QA run).
-- Known/pre-recorded deviations to confirm during T9: no `Calculator.ipad.html` (iPad reuses the capped, centered iPhone layout) and the mockup's illustrative "דומה: דובדבן ≈ 80" hint vs the data-model nearest-point rule.
-- During QA, a per-minute-rate bug in the summary helper found while writing T8 was fixed (`7c7a9a9`: `hourlyRateAgorot/100` → `/6000`, so it reads "5.5 ₪ לדקה").
-- One file touched outside `> Covers:` — `src/ui/Icon.tsx` gained a shared `minus` glyph for the needle stepper.
-- No PR open for this branch yet.
+- Verdict is **PASS WITH NOTES** rather than PASS only because the full `jest` suite has one failing test — `gen-theme.test.ts` — which is a pre-existing CRLF/line-ending artifact in generated theme tokens, unrelated to the Calculator spec. Every Calculator- and pricing-scoped test passes (54/54), typecheck is clean, and lint has 0 errors. If the line-ending issue were resolved the suite would be fully green.
+- All 16 non-cancelled tasks are `[x]`. T9 (screenshot parity, iPhone + iPad) and T10 (Aya approved the copy text, priced 3 real past visits, confirmed the nearest-point "similar" hint) were signed off 2026-12-01 — see the spec Changelog `verification` row.
+- The 2026-12-01 Aya-feedback change (hard-tier placement chips, "חזרה לאומדן" clear-override, confirm-guarded "reset all") is fully implemented (T12–T15) and test-covered (T16).
+- PR #84 is recorded in `tasks.md`.
