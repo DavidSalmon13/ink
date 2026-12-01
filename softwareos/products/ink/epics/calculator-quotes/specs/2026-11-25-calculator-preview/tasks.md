@@ -31,4 +31,4 @@
 - [x] T13 `fixtures/pricing-vectors.json`: add a hard-placement case locking the 1.25 multiplier; the pricing unit tests read it (AC2, AC4)
 - [x] T14 `features/calculator/ItemEditor.tsx`: "חזרה לאומדן" affordance on the זמן משוער field, shown only when `minutesOverride` is set, dispatching `minutesOverride: null` (AC4)
 - [x] T15 `features/calculator/calculatorState.ts` + `CalculatorScreen.tsx`: a `reset` reducer action returning `initCalculatorState()`, invoked by a confirm-guarded "reset all" control; record the no-mockup deviation (AC8)
-- [ ] T16 Component tests in `__tests__/calculator.test.tsx`: hard placement raises the price, "חזרה לאומדן" reverts an override to the estimate, "reset all" clears items + options back to defaults (AC4, AC8)
+- [x] T16 Component tests in `__tests__/calculator.test.tsx`: hard placement raises the price, "חזרה לאומדן" reverts an override to the estimate, "reset all" clears items + options back to defaults (AC4, AC8)
