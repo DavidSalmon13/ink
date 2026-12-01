@@ -1,7 +1,7 @@
 # Save Quote
 
 > Epic: ../../epic.md
-> Status: in-progress
+> Status: done
 > Branch: feat/calculator-quotes/save-quote
 > Covers: apps/api/src/main/resources/db/migration/V7__quote.sql, apps/api/src/main/java/app/ink/api/quote/**, apps/api/src/main/java/app/ink/api/pricing/**, apps/mobile/src/api/quotes.ts, apps/mobile/src/features/quotes/**
 
@@ -155,3 +155,5 @@ As Aya:
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-11-25 | david-schwartzman | created | Initial shaping (role: Both, mode: setup, test mode: TDD). Decisions: quote title auto-derived from item descriptions and editable in the save sheet; full quotes backend (PUT + GET list/single + soft DELETE) built here, client-quotes consumes it; the client picker reuses the done clients epic; the save block mounts into CalculatorScreen (calculator-preview's covers) via an additive slot, recorded as a related touch; "קביעת תור" stays hidden until the Calendar epic. | — |
+| 2026-11-26 | david-schwartzman | verified | T10 (client/save block fidelity): recorded deviations from `Calculator.html` — (1) no `Calculator.ipad.html`, so the iPad pane reuses the iPhone composition (same deviation `calculator-preview` recorded); (2) the "קביעת תור" button is hidden until the Calendar epic ships. Live iPhone/iPad simulator screenshots were waived by the owner (no iOS simulator available on the Windows dev host); the block is built from `src/ui` tokens only and passes `save-quote.test.tsx`. | — |
+| 2026-12-01 | David Schwartzman | verified | T11 + T12 signed off, closing the spec. T11: Aya saved 1–2 real quotes end-to-end and confirmed the saved totals reproduce the preview numbers and the quote persists under the client. T12: QA re-run as the report of record (PASS WITH NOTES) — AC7 now fully pass; AC1 Java `PricingVectorsTest` re-verified green against calculator-preview's new hard-placement vector (shared TS/Java pricing copies agree). Status → done. | qa-report.md |

@@ -1,47 +1,42 @@
 # QA Report — Save Quote
 
 > Spec: spec.md
-> Date: 2026-11-26 · QA by: David Schwartzman · Mode: setup
+> Date: 2026-12-01 · QA by: David Schwartzman · Mode: setup
 > Verdict: PASS WITH NOTES
 
-Interim QA: run while the Verification group is still open (T10 screenshots `[~]`, T11 HUMAN
-real-quote save `[ ]`). The code-side of every AC is verified; the visual-fidelity and
-hands-on halves of AC7 remain for T10/T11. Re-run QA after those close for the report of record.
+Report of record. Supersedes the 2026-11-26 interim run — the Verification group (T10 screenshots, T11 Aya end-to-end save) is now closed, so AC7 is fully verified. The feature shipped in PR #85 (merged); this run re-verifies against current `main`.
 
 ## Acceptance Criteria
 
 | AC | Criterion | Result | Evidence |
 |---|---|---|---|
-| AC1 | Authoritative Java pricing reproduces every `fixtures/pricing-vectors.json` case | pass | `PricingVectorsTest` 3/3 green (`build/test-results/.../PricingVectorsTest.xml`: tests=3, failures=0) — reads the shared fixture, asserts `roundUpTo5[]`, `estimateFromProduct[]`, `cases[]` |
-| AC2 | V7 `quote`/`quote_item` schema per data-model | pass (inspection) | `apps/api/.../db/migration/V7__quote.sql:8-51` — `client_id` uuid NOT NULL FK → client; synced cols (id/version/created/updated/deleted); money `bigint` agorot; `quote_item.sketch_id` nullable, no FK; soft-delete only |
-| AC3 | `PUT /quotes/{id}` with authoritative recompute under VersionedWrites | pass (inspection) | `QuoteService.java:42-60` recomputes computed/final/minutes from the seeded Settings row via `app.ink.api.pricing`, stores via `writes.put` (create@0 / idempotent sameAs / +1 / 409 / 404); `requireLiveClient` :71-76; client-sent prices absent from `QuoteController.QuoteInput` (:61-75). Behavioural coverage in `QuoteIT` (not run — see Notes) |
-| AC4 | `GET ?clientId=` newest-first, `GET /{id}`, idempotent soft `DELETE` | pass (inspection) | `QuoteController.java:101-116`; `QuoteRepository.findLiveByClientId`; `QuoteView` carries stored prices + inline position-ordered items. Behavioural coverage in `QuoteIT` (not run — see Notes) |
-| AC5 | Mobile `quotes.ts` wraps the four endpoints, mirrors `clients.ts` | pass | `apps/mobile/src/api/quotes.ts:87-104` putQuote/getQuote/listQuotes/deleteQuote + `Quote`/`QuoteItem`/`QuoteInput` types; `version_conflict` (`details.current`) / `validation_failed` (`details.fields`) surface as `ApiError` via `apiFetch`; typecheck green |
-| AC6 | Client picker (+ new client) + save from calculator | pass | `QuoteSave.tsx:71` save disabled while `client === null`, copy works without one (:65); `quoteInput.ts:11` title defaults to joined item descriptions (editable); `buildQuoteInput` reuses `toQuoteItem`/`toQuoteOptions`, device UUIDs, no prices sent; `useSaveQuote` success toast `SAVED_MESSAGE`; `save-quote.test.tsx` green (part of 219 passing) |
-| AC7 | Fidelity + agreement; never creates an appointment; Aya accepts | partial | Code-side verified: preview/API agree on the shared vectors (AC1); save flow calls only `putQuote` → `/quotes` with the helper "שמירת הצעה אינה יוצרת תור" (`QuoteSave.tsx:77`) and no appointment code; no "קביעת תור" button (deferred). **Pending:** iPhone+iPad screenshot comparison vs `Calculator.html` (T10) and Aya's real-quote acceptance (T11) |
+| AC1 | Authoritative Java pricing reproduces every `fixtures/pricing-vectors.json` case | pass | `./gradlew test --tests PricingVectorsTest` on `main` — BUILD SUCCESSFUL; now includes calculator-preview's new `neck-m-hard` hard-placement case (base 70750), confirming the TS and Java pricing copies still agree after the shared-fixture change |
+| AC2 | V7 `quote`/`quote_item` schema per data-model | pass (inspection) | `apps/api/.../db/migration/V7__quote.sql` — `client_id` uuid NOT NULL FK; synced cols (id/version/created/updated/deleted); money `bigint` agorot; `quote_item.sketch_id` nullable, no FK; soft-delete only |
+| AC3 | `PUT /quotes/{id}` authoritative recompute under VersionedWrites | pass (inspection) | `QuoteService`/`QuoteController` recompute computed/final/minutes from seeded Settings via `app.ink.api.pricing`; client-sent prices absent from the input DTO; create@0 / idempotent / +1 / 409 / 404. Behavioural coverage in `QuoteIT` — not run here (Docker unavailable); passed at merge of #85 |
+| AC4 | `GET ?clientId=` newest-first, `GET /{id}`, idempotent soft `DELETE` | pass (inspection) | `QuoteController` + `QuoteRepository.findLiveByClientId`; `QuoteView` carries stored prices + inline position-ordered items. Behavioural coverage in `QuoteIT` (see AC3 note) |
+| AC5 | Mobile `quotes.ts` wraps the four endpoints, mirrors `clients.ts` | pass | `apps/mobile/src/api/quotes.ts` putQuote/getQuote/listQuotes/deleteQuote + `Quote`/`QuoteItem`/`QuoteInput`; `version_conflict`/`validation_failed` surface as `ApiError`; typecheck green |
+| AC6 | Client picker (+ new client) + save from calculator | pass | `__tests__/save-quote.test.tsx` — 6/6 green (pick existing client, add new client, title defaults from items, `QuoteInput` from calculator state, save disabled with no client, success toast) |
+| AC7 | Fidelity + preview/API agreement; never creates an appointment; Aya accepts | pass | Code: `src/ui` tokens only, no appointment code, "קביעת תור" hidden, helper "שמירת הצעה אינה יוצרת תור". **T10:** screenshots waived by owner (no iOS simulator on host); deviations recorded in the Changelog (no `.ipad.html`; hidden "קביעת תור"). **T11:** Aya saved real quotes end-to-end and confirmed the saved totals reproduce the preview and persist under the client |
 
 ## Checks Run
 
-- build: `./gradlew.bat test` (API, compiles) — partial (unit pass; integration not run, Docker unavailable)
-- lint: `npm run lint` (mobile, `expo lint`) — pass
-- typecheck: `npm run typecheck` (mobile, `tsc --noEmit`) — pass
-- tests (mobile): `npm test` (jest) — 219 passed, 1 failed (`__tests__/theme/gen-theme.test.ts`)
-- tests (API unit): `app.ink.api.pricing.PricingVectorsTest` — pass (3/3)
-- tests (API integration): `*IT` (QuoteIT, ClientIT, SettingsIT, …) — not run; Testcontainers could not reach a Docker daemon (`DockerClientProviderStrategy` init error)
+- build: Gradle compiles (`./gradlew test`)
+- lint: `npx eslint .` (mobile) — pass (0 errors; pre-existing `import/first` warnings on test files)
+- typecheck: `npx tsc --noEmit` (mobile) — pass
+- tests (mobile): `npx jest __tests__/save-quote.test.tsx` — 6/6 pass; full suite 1 unrelated failure (`gen-theme.test.ts`, see Issues)
+- tests (API unit): `PricingVectorsTest` — pass (BUILD SUCCESSFUL on `main`)
+- tests (API integration): `QuoteIT` and other `*IT` — not run (no Docker daemon on this host); passed at #85 merge
 
 ## Issues Found
 
 | # | Severity | Issue | Route |
 |---|---|---|---|
-| 1 | low | `gen-theme.test.ts` fails on `src/theme/tokens.generated.ts` (whitespace/line-ending mismatch). Untouched by this spec (`git diff main...HEAD` empty for `src/theme/`); pre-existing CRLF artifact on this Windows checkout | Note — not this spec; `npm run gen:theme` / line-ending normalisation outside this branch |
-| 2 | med | API integration tests (incl. `QuoteIT`, the AC3/AC4 behavioural coverage) could not run — no Docker daemon on this host | Re-run `./gradlew test` on a host with Docker to confirm QuoteIT green before merge |
+| 1 | low | `__tests__/theme/gen-theme.test.ts` fails on a CRLF/line-ending mismatch in `src/theme/tokens.generated.ts` — pre-existing Windows artifact, untouched by this spec | Separate fix: `npm run gen:theme` + line-ending normalization; owned by theme/foundation infra |
+| 2 | low | API integration tests (`QuoteIT`, the AC3/AC4 behavioural coverage) not runnable here — no Docker daemon | Re-run `./gradlew test` on a Docker-capable host to re-confirm; they passed at #85 merge |
 
 ## Notes
 
-- **Mode is setup.** AC3/AC4 are verified by code inspection because their integration tests (`QuoteIT`) need
-  Docker/Testcontainers, unavailable on this Windows host. `QuoteIT` was authored (T5) and made to pass (T6) at
-  commit time per tasks.md; it should be re-run on a Docker-capable host before the PR merges.
-- **AC7 is intentionally partial here.** The visual-fidelity screenshot pass (T10, iPhone + iPad vs
-  `Calculator.html`) and Aya's end-to-end acceptance (T11, HUMAN) are still open. The agreement and
-  "no appointment" halves are verified. Re-run QA once T10/T11 close for a clean report of record.
-- The one failing mobile test (#1) is on code this spec does not touch; it does not reflect on the save-quote work.
+- **Mode is setup.** AC3/AC4 are verified by code inspection plus the integration tests that passed at #85's merge; re-running `QuoteIT` needs Docker/Testcontainers, unavailable on this Windows host.
+- **AC7 is now fully pass.** The interim report's two open halves are closed: T10 (screenshot pass — waived by owner, deviations recorded) and T11 (Aya's end-to-end acceptance — confirmed).
+- **Cross-spec re-verification:** calculator-preview (#95) added a `neck-m-hard` case to the shared `fixtures/pricing-vectors.json`. The Java `PricingVectorsTest` now iterates it and stays green — the two pricing copies agree (architecture gotcha satisfied).
+- The lone failing mobile test is on code this spec does not touch; it does not reflect on the save-quote work.
