@@ -35,6 +35,13 @@ export const PLACEMENTS: readonly { id: string; label: string }[] = [
   { id: 'chest', label: 'חזה' },
   { id: 'wrist', label: 'שורש כף היד' },
   { id: 'ankle', label: 'קרסול' },
+  // Hard-tier locations (placementTierOf → 'hard', ×1.25): harder, slower placements Aya can now price.
+  { id: 'ribs', label: 'צלעות' },
+  { id: 'neck', label: 'צוואר' },
+  { id: 'hands', label: 'כף יד' },
+  { id: 'feet', label: 'כף רגל' },
+  { id: 'spine', label: 'עמוד שדרה' },
+  { id: 'sternum', label: 'עצם החזה' },
 ];
 
 /** A fresh tattoo, defaulting to the mockup's first item (M · simple · none · forearm · existing sketch). */

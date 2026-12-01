@@ -27,7 +27,7 @@
 
 ## Change — Aya feedback  (2026-12-01)
 
-- [ ] T12 `features/calculator/item.ts`: add the six hard-tier placement chips (ribs/neck/hands/feet/spine/sternum) with Hebrew labels (confirm wording); they resolve to the `hard` tier via `placementTierOf` — no change to `estimate.ts`/`estimateTables` (AC4)
+- [x] T12 `features/calculator/item.ts`: add the six hard-tier placement chips (ribs/neck/hands/feet/spine/sternum) with Hebrew labels (confirm wording); they resolve to the `hard` tier via `placementTierOf` — no change to `estimate.ts`/`estimateTables` (AC4)
 - [ ] T13 `fixtures/pricing-vectors.json`: add a hard-placement case locking the 1.25 multiplier; the pricing unit tests read it (AC2, AC4)
 - [ ] T14 `features/calculator/ItemEditor.tsx`: "חזרה לאומדן" affordance on the זמן משוער field, shown only when `minutesOverride` is set, dispatching `minutesOverride: null` (AC4)
 - [ ] T15 `features/calculator/calculatorState.ts` + `CalculatorScreen.tsx`: a `reset` reducer action returning `initCalculatorState()`, invoked by a confirm-guarded "reset all" control; record the no-mockup deviation (AC8)
