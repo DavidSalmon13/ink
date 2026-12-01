@@ -1,7 +1,7 @@
 # Calendar & Appointments
 
 > Product: ../../mission.md
-> Status: done
+> Status: in-progress
 > Created: 2026-11-29 · Roles planned: PM, Tech
 
 ## Summary
@@ -23,3 +23,4 @@ My Data epics later read, so every linked record (tattoo, client card, monthly i
 |---|---|---|
 | [2026-11-29-appointment-api](specs/2026-11-29-appointment-api/spec.md) | done | feat/calendar-appointments/appointment-api · [#91](https://github.com/DavidSalmon13/ink/pull/91) |
 | [2026-11-30-calendar-view](specs/2026-11-30-calendar-view/spec.md) | done | feat/calendar-appointments/calendar-view · [#92](https://github.com/DavidSalmon13/ink/pull/92) |
+| [2026-12-01-appointment-editor](specs/2026-12-01-appointment-editor/spec.md) | shaped | feat/calendar-appointments/appointment-editor |
