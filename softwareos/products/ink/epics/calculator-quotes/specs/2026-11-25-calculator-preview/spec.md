@@ -1,7 +1,7 @@
 # Calculator Preview
 
 > Epic: ../../epic.md
-> Status: in-progress
+> Status: done
 > Branch: feat/calculator-quotes/calculator-preview-aya-feedback
 > Covers: apps/mobile/src/pricing/**, apps/mobile/src/features/calculator/**, apps/mobile/app/(tabs)/calculator.tsx, fixtures/pricing-vectors.json
 
