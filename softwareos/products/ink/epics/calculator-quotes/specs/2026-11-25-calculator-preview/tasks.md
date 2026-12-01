@@ -3,7 +3,7 @@
 > Epic: calculator-quotes
 > Spec: 2026-11-25-calculator-preview
 > Branch: feat/calculator-quotes/calculator-preview-aya-feedback
-> PR: https://github.com/DavidSalmon13/ink/pull/84
+> PR: https://github.com/DavidSalmon13/ink/pull/84 (merged — original) · https://github.com/DavidSalmon13/ink/pull/95 (Aya feedback)
 
 ## Pricing  (PR 1)
 
