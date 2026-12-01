@@ -39,4 +39,4 @@
 ## Verification
 
 - [x] T15 Run the testing skill — execute the full suite, confirm T1–T4 pass and the editor/hook/helper coverage maps to AC1–AC9
-- [ ] T16 Run the qa skill against the acceptance criteria (AC1–AC9), confirming the quote-row omission is recorded as a Changelog deviation from the mockup
+- [x] T16 Run the qa skill against the acceptance criteria (AC1–AC9), confirming the quote-row omission is recorded as a Changelog deviation from the mockup
