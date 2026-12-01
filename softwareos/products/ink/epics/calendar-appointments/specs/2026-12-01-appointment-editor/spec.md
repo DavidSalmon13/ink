@@ -106,3 +106,4 @@ plan already fixes the data shape, so this is implementation, not data modelling
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-12-01 | David Schwartzman | created | Initial shaping (Both, TDD). Manual entry only; saved-quote picker + prefill deferred to book-from-quote; status/cancel/delete/notes deferred; date/time as text fields per the mockup | — |
+| 2026-12-01 | David Schwartzman | deviation | T11 design-fidelity: static audit passed (tokens-only, logical RTL, exact Hebrew, light/dark, iPad width). The standard's simulator screenshot comparison was waived in setup mode — no iOS simulator on the Windows dev host; to be eyeballed on device before `/go-production` | T11 |

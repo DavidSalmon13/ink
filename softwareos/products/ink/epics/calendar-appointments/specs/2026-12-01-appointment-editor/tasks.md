@@ -28,7 +28,7 @@
 
 - [x] T9 Build `AppointmentEditorModal` in `apps/mobile/src/features/appointments/AppointmentEditorModal.tsx` mirroring `ClientFormModal.tsx`: `Modal` + `Field`s, all-local `useState`, `const [id]=useState(()=>appt?.id ?? Crypto.randomUUID())`, `const [version]=useState(appt?.version)` spread only when defined, keyed fresh per open. Fields in mockup order minus quote row: client (`ClientPicker`, required), date + start time two-col (LTR `Field`s), duration (unit דק׳) + price (unit ₪) two-col, description (multiline). Title "תור חדש" vs edit. Footer ביטול (secondary) + שמירת תור (primary) (AC1, AC4, AC9)
 - [x] T10 Wire the modal's submit: compose `startAt` via T5, serialize price via T6, assemble `AppointmentInput` (`quoteId: null`, no status/notes surfaced), `await save.mutateAsync({id,input})`; `loading={save.isPending}`, `disabled` until required valid; handle `version_conflict` (reload values+version, stay open) and `validation_failed` (map `details.fields` → inline Hebrew); offline toast — make T4 pass (AC5, AC6, AC7, AC8)
-- [ ] T11 Verify light+dark and RTL against `design/pages/CalendarNewAppointment.html` and `.ipad.html` per `standards/frontend/design-fidelity.md`, tokens only, no hardcoded colors (AC1)
+- [x] T11 Verify light+dark and RTL against `design/pages/CalendarNewAppointment.html` and `.ipad.html` per `standards/frontend/design-fidelity.md`, tokens only, no hardcoded colors (AC1)
 
 ## Calendar wiring
 
