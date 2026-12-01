@@ -91,6 +91,14 @@
       "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 0, "subtotal": 59750, "computed": 59750, "final": 59750 }
     },
     {
+      "name": "neck-m-hard (hard placement ×1.25: same M/medium/none as cherry-m but hard → 93.75 → 95, base 70750)",
+      "items": [
+        { "description": "צוואר", "size": "M", "detail": "medium", "shading": "none", "placement": "hard", "designSource": "artist_sketch" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [95], "visitMinutes": 95, "base": 70750, "design": 0, "extras": 0, "discount": 0, "subtotal": 70750, "computed": 70750, "final": 70750 }
+    },
+    {
       "name": "mockup-full (Calculator.html: two items, custom design, extra needle, 95 shekel amount discount -> 1,000 shekel)",
       "items": [
         { "description": "ורד עם גבעול", "size": "M", "detail": "simple", "shading": "light", "placement": "easy", "designSource": "artist_sketch" },
