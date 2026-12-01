@@ -1,7 +1,7 @@
 # Appointment API
 
 > Epic: ../../epic.md
-> Status: in-progress
+> Status: done
 > Branch: feat/calendar-appointments/appointment-api
 > Covers: PUT /appointments/{id}, GET /appointments/{id}, GET /appointments, DELETE /appointments/{id}, apps/api/src/main/java/app/ink/api/appointment/**, apps/api/src/main/resources/db/migration/V9__appointment.sql, apps/mobile/src/api/appointments.ts
 

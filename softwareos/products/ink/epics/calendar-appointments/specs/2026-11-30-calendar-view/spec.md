@@ -1,7 +1,7 @@
 # Calendar View
 
 > Epic: ../../epic.md
-> Status: in-progress
+> Status: done
 > Branch: feat/calendar-appointments/calendar-view
 > Covers: /calendar, apps/mobile/src/features/calendar/**, apps/mobile/app/(tabs)/calendar.tsx
 
