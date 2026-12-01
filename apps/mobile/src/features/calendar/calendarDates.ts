@@ -64,6 +64,39 @@ export function startOfIsraelDayUtc(year: number, month: number, day: number): D
   return new Date(guess - offset);
 }
 
+/**
+ * The result of composing an appointment's `startAt` from the editor's date/time fields (appointment-editor
+ * AC5): a DST-correct ISO instant, or a typed invalid when the entered components don't form a real
+ * Asia/Jerusalem date and time. The editor blocks save on `ok: false` rather than producing a bad instant.
+ */
+export type ComposeStartAtResult = { ok: true; iso: string } | { ok: false };
+
+/**
+ * Composes the UTC instant of an Israel wall-clock date and time, mirroring {@link startOfIsraelDayUtc}'s
+ * two-pass offset resolution so it stays correct across the UTC+2/+3 DST change. Validates first: every
+ * component must be an integer, the month/day a real calendar date (leap years included) and the time a
+ * valid 24-hour clock — otherwise `{ ok: false }`.
+ */
+export function composeIsraelStartAt(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+): ComposeStartAtResult {
+  if (![year, month, day, hour, minute].every(Number.isInteger)) return { ok: false };
+  if (month < 1 || month > 12) return { ok: false };
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return { ok: false };
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (day < 1 || day > daysInMonth) return { ok: false };
+
+  const guess = Date.UTC(year, month - 1, day, hour, minute, 0);
+  const c = israelClock(new Date(guess));
+  const shown = Date.UTC(c.year, c.month - 1, c.day, c.hour, c.minute);
+  const offset = shown - guess; // how far ahead of UTC Israel is at this moment
+  return { ok: true, iso: new Date(guess - offset).toISOString() };
+}
+
 /** 00:00 Israel of the calendar day `offsetDays` after the Israel day containing `date`. */
 function israelMidnightPlus(date: Date, offsetDays: number): Date {
   const c = israelClock(date);

@@ -13,8 +13,8 @@
 
 ## Helpers
 
-- [ ] T5 Add pure `composeIsraelStartAt(y,m,d,h,min)` helper in `apps/mobile/src/features/calendar/calendarDates.ts` (mirror `startOfIsraelDayUtc`) returning an Asia/Jerusalem-correct ISO instant or a typed invalid result — make T1 pass (AC5)
-- [ ] T6 Add the ₪↔agorot parse/format helper the editor uses (reuse the calculator's convention; colocate with the calculator helper or a `features/appointments` sibling) — make T2 pass (AC6)
+- [x] T5 Add pure `composeIsraelStartAt(y,m,d,h,min)` helper in `apps/mobile/src/features/calendar/calendarDates.ts` (mirror `startOfIsraelDayUtc`) returning an Asia/Jerusalem-correct ISO instant or a typed invalid result — make T1 pass (AC5)
+- [~] T6 Add the ₪↔agorot parse/format helper the editor uses (reuse the calculator's convention; colocate with the calculator helper or a `features/appointments` sibling) — make T2 pass (AC6)
 
 ## Save hook
 
