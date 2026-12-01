@@ -4,7 +4,7 @@ import { Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Appointment } from '@/api/appointments';
-import { AppointmentEditorProvider } from '@/features/appointments';
+import { AppointmentEditorProvider, useAppointmentEditor } from '@/features/appointments';
 import { Num, Text, useTheme } from '@/theme';
 import {
   Button,
@@ -364,6 +364,7 @@ interface CalendarViewProps {
 function DayView({ selectedDay, setSelectedDay, query, names, refreshing, onRefresh }: CalendarViewProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const { openCreate } = useAppointmentEditor();
   const days = weekDays(selectedDay);
   const { refetch } = query;
 
@@ -405,8 +406,7 @@ function DayView({ selectedDay, setSelectedDay, query, names, refreshing, onRefr
             {formatMonthYear(selectedDay.toISOString())}
           </Text>
         </View>
-        {/* Inert until appointment-editor wires the create flow (AC7). */}
-        <Button small icon="plus" label="תור חדש" />
+        <Button small icon="plus" label="תור חדש" onPress={() => openCreate(selectedDay)} />
       </View>
 
       {/* Rendered per the mockup; "שבוע" has no design yet, so changing the mode is inert (AC7). */}
@@ -798,6 +798,7 @@ function WeekView({ selectedDay, setSelectedDay, query, names, refreshing, onRef
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { refetch } = query;
+  const { openCreate } = useAppointmentEditor();
   const [monthCursor, setMonthCursor] = useState(selectedDay);
 
   const days = weekDays(selectedDay);
@@ -842,8 +843,13 @@ function WeekView({ selectedDay, setSelectedDay, query, names, refreshing, onRef
         <Text variant="title1" accessibilityRole="header">
           יומן
         </Text>
-        {/* Inert until appointment-editor wires the create flow (AC7). */}
-        <Button block icon="plus" label="תור חדש" style={{ marginTop: t.spacing.md }} />
+        <Button
+          block
+          icon="plus"
+          label="תור חדש"
+          onPress={() => openCreate(selectedDay)}
+          style={{ marginTop: t.spacing.md }}
+        />
 
         <View
           style={{
