@@ -139,6 +139,7 @@ interface AppointmentBlockProps {
  */
 function AppointmentBlock({ appointment, clientName, pxPerMinute }: AppointmentBlockProps) {
   const t = useTheme();
+  const { openEdit } = useAppointmentEditor();
   const cancelled = appointment.status === 'cancelled';
   const top = Math.max(0, minutesFromTimelineStart(appointment.startAt) * pxPerMinute);
   const height = Math.max(calendarMetrics.apptMinHeight, appointment.durationMinutes * pxPerMinute);
@@ -147,7 +148,7 @@ function AppointmentBlock({ appointment, clientName, pxPerMinute }: AppointmentB
   return (
     <Pressable
       accessibilityRole="button"
-      // Present but inert here; the editor wires the tap in a later spec (AC7).
+      onPress={() => openEdit(appointment)}
       style={{
         position: 'absolute',
         start: calendarMetrics.apptInsetStart,
@@ -469,6 +470,7 @@ interface WeekAppointmentBlockProps {
 /** One positioned appointment inside a week-grid column (`.wk .appt`): tighter than the day block, 4px inset, cancelled → "בוטל" (AC3). */
 function WeekAppointmentBlock({ appointment, clientName, pxPerMinute }: WeekAppointmentBlockProps) {
   const t = useTheme();
+  const { openEdit } = useAppointmentEditor();
   const cancelled = appointment.status === 'cancelled';
   const top = Math.max(0, minutesFromTimelineStart(appointment.startAt) * pxPerMinute);
   const height = Math.max(weekMetrics.apptMinHeight, appointment.durationMinutes * pxPerMinute);
@@ -477,7 +479,7 @@ function WeekAppointmentBlock({ appointment, clientName, pxPerMinute }: WeekAppo
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${clientName} ${formatIsraelTime(appointment.startAt)}`}
-      // Present but inert here; the editor wires the tap in a later spec (AC7).
+      onPress={() => openEdit(appointment)}
       style={{
         position: 'absolute',
         start: weekMetrics.apptInset,

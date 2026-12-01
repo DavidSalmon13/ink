@@ -34,7 +34,7 @@
 
 - [x] T12 Add an open-state slot (small provider mirroring `features/quotes/QuoteSave.tsx`'s `QuoteSaveProvider`, or local state) that hosts `AppointmentEditorModal` and exposes create/edit openers
 - [x] T13 Wire "תור חדש" `Button` in `apps/mobile/src/features/calendar/CalendarScreen.tsx` (iPhone :408, iPad sidebar :845) to open the create modal, prefilling the selected day (AC2)
-- [ ] T14 Wire appointment-block `Pressable` onPress — `AppointmentBlock` (:146-171) and `WeekAppointmentBlock` (:476-500) — to open the editor prefilled from the tapped `Appointment` (edit mode) (AC3)
+- [x] T14 Wire appointment-block `Pressable` onPress — `AppointmentBlock` (:146-171) and `WeekAppointmentBlock` (:476-500) — to open the editor prefilled from the tapped `Appointment` (edit mode) (AC3)
 
 ## Verification
 
