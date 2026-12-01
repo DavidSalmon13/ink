@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Appointment } from '@/api/appointments';
+import { AppointmentEditorProvider } from '@/features/appointments';
 import { Num, Text, useTheme } from '@/theme';
 import {
   Button,
@@ -957,5 +958,7 @@ export function CalendarScreen() {
     onRefresh: () => void onRefresh(),
   };
 
-  return wide ? <WeekView {...shared} /> : <DayView {...shared} />;
+  return (
+    <AppointmentEditorProvider>{wide ? <WeekView {...shared} /> : <DayView {...shared} />}</AppointmentEditorProvider>
+  );
 }
