@@ -1,7 +1,7 @@
 # Appointment Editor
 
 > Epic: ../../epic.md
-> Status: shaped
+> Status: in-progress
 > Branch: feat/calendar-appointments/appointment-editor
 > Covers: apps/mobile/src/features/appointments/**, and additive touches to apps/mobile/src/features/calendar/calendarDates.ts (Israel-time startAt composer) + apps/mobile/src/features/calendar/CalendarScreen.tsx (wiring the inert "תור חדש" + appointment press)
 
