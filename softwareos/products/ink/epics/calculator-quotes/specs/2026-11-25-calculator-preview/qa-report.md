@@ -3,6 +3,7 @@
 > Spec: spec.md
 > Date: 2026-11-25 · QA by: David Schwartzman · Mode: setup
 > Verdict: PASS WITH NOTES
+> Stale: spec changed 2026-12-01 (Acceptance Criteria — AC4 extended, AC8 added) — rerun the qa skill
 
 ## Acceptance Criteria
 

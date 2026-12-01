@@ -2,7 +2,7 @@
 
 > Epic: ../../epic.md
 > Status: in-progress
-> Branch: feat/calculator-quotes/calculator-preview
+> Branch: feat/calculator-quotes/calculator-preview-aya-feedback
 > Covers: apps/mobile/src/pricing/**, apps/mobile/src/features/calculator/**, apps/mobile/app/(tabs)/calculator.tsx, fixtures/pricing-vectors.json
 
 ## Overview
@@ -69,10 +69,13 @@ As Aya:
    "figure with book"→דמות עם ספר) as "דומה: &lt;label&gt; ≈ &lt;minutes&gt; דק׳".
 4. AC4 (item editor): each tattoo card matches `Calculator.html`'s `.item` — size (XS–XL with the cm
    sublabels), detail (פשוטה/בינונית/גבוהה), shading (ללא/עדינות/מלאות) and design-source
-   (סקיצה קיימת / רפרנס לקוח / עיצוב מותאם חדש) segmented controls, the placement chips, a "שעות עיצוב"
-   field shown only for עיצוב מותאם חדש, and a "זמן משוער … דק׳" field prefilled with the estimate,
-   editable to set the override, with the hint and "אפשר לערוך ידנית" beside it. Changing any control
-   recomputes live. "קעקוע נוסף" adds an item; items can be removed; descriptions are per item.
+   (סקיצה קיימת / רפרנס לקוח / עיצוב מותאם חדש) segmented controls, the placement chips (spanning all
+   three time tiers, including the hard-tier locations ribs/neck/hands/feet/spine/sternum priced at the
+   `hard` multiplier), a "שעות עיצוב" field shown only for עיצוב מותאם חדש, and a "זמן משוער … דק׳" field
+   prefilled with the estimate, editable to set the override, with the hint and "אפשר לערוך ידנית"
+   beside it. When the field holds a manual override, a "חזרה לאומדן" affordance clears it back to the
+   computed estimate. Changing any control recomputes live. "קעקוע נוסף" adds an item; items can be
+   removed; descriptions are per item.
 5. AC5 (options + summary): "אפשרויות נוספות" holds the extra-needles stepper ("50 ₪ למחט נוספת"), the
    הנחה %/₪ selector + value ("ההנחה חלה על כל הביקור, כולל דמי העיצוב."), and the "מחיר ידני" override.
    The summary card lists משך ביקור / מחיר בסיס / דמי עיצוב / תוספת מחטים / הנחה / סה״כ exactly as the
@@ -87,6 +90,11 @@ As Aya:
    pane reuses the iPhone layout (recorded in the Changelog). The settings load shows the shared loading
    and error states; an error offers retry. Aya approves the copy text and prices 3 real past visits and
    accepts the results.
+8. AC8 (reset the calculator): a clearly-labeled reset control clears the calculator back to a fresh
+   single-item state — all tattoo items, their overrides, and the "אפשרויות נוספות" (needles, discount,
+   manual price) return to defaults. Because the action is destructive it asks for confirmation before
+   clearing. The control has no mockup in `Calculator.html` and is recorded as a deviation; it uses only
+   `src/ui` components and tokens, logical start/end, light+dark.
 
 ## Technical Approach
 
@@ -113,6 +121,14 @@ As Aya:
 - **Numbers/RTL** per the design-fidelity standard: every number / ₪ / דק׳ in its own isolated LTR
   `Text` (`theme/Num`), logical start/end only, tokens only, light+dark.
 - **New dependency:** `expo-clipboard` (added to `apps/mobile`). No other new deps.
+- **Change (2026-12-01).** Placement: `item.ts` `PLACEMENTS` gains the six hard-tier chips
+  (ribs/neck/hands/feet/spine/sternum — Hebrew labels to confirm); they already map to the `hard` tier
+  via `placementTierOf`, so `estimate.ts` and the seeded `estimateTables` are unchanged, and
+  `fixtures/pricing-vectors.json` gains a hard-placement case to lock the 1.25 multiplier. Clear-override:
+  `ItemEditor.tsx` shows a "חזרה לאומדן" control when `minutesOverride` is set, dispatching
+  `minutesOverride: null`. Reset-all: a `reset` action in `calculatorState.ts` returns
+  `initCalculatorState()`, invoked by a confirm-guarded control in `CalculatorScreen.tsx` (no mockup —
+  recorded deviation).
 
 ## Out of Scope
 
@@ -121,8 +137,6 @@ As Aya:
 - The client search / "לקוח חדש" / "שמירת הצעה" block at the top of the mockup — `save-quote`.
 - The card's Quotes tab, reopening a saved quote, and the "קביעת תור" button — `client-quotes`.
 - Editing the rates and estimate tables in Settings (uses the seeded row as is).
-- The "hard" placement tier chips (ribs/neck/hands/feet/spine/sternum); the tier exists in
-  `estimateTables` but has no MVP chips.
 
 ## Standards Applied
 
@@ -138,4 +152,5 @@ As Aya:
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-11-25 | david-schwartzman | created | Initial shaping (role: Both, mode: setup, test mode: TDD). Decisions: client section deferred to save-quote; client-side Hebrew calibration-label map with nearest-by-estimated-minutes; itemized copy text. Noted deviations: no `Calculator.ipad.html` (iPad reuses the iPhone layout); the mockup's sample hint "דומה: דובדבן ≈ 80" is illustrative — the implementation uses the data-model nearest-point rule, to confirm with Aya in T10. | — |
+| 2026-12-01 | David Schwartzman | change | AC4 + new AC8: expose hard-tier placement chips (ribs/neck/hands/feet/spine/sternum, `hard`=1.25); add "חזרה לאומדן" to clear a manual minutes override; add a confirm-guarded "reset all" control; dropped the hard-chips Out-of-Scope exclusion — Aya's feedback (voice note 2026-11-29): body location often didn't change the price, no way to clear an override, no way to start over | — |
 | 2026-11-25 | david-schwartzman | deviation | T9 (in-repo half; screenshot pass still owed on an iOS simulator/device). Implemented deviations from `Calculator.html`: (1) the top client block — search, "לקוח חדש", picked-client pill, helper — is omitted (save-quote). (2) The "שמירת הצעה" button, its "אחרי השמירה: קביעת תור" helper, and the "קביעת תור" flow are omitted (AC6: nothing is saved; they belong to save-quote/client-quotes). (3) No `Calculator.ipad.html`: iPad reuses the iPhone composition capped at `CALC_MAX_WIDTH` (440px) and centered. (4) The "דומה:" hint uses the nearest-calibration-point rule, not the mockup's illustrative "דובדבן ≈ 80" (confirm with Aya, T10). (5) Copy text has no mockup; it follows the AC6 itemized format. (6) Added a shared `minus` glyph to `src/ui/Icon.tsx` for the needle stepper (icon infra, reusable). Spacing/visual parity vs the mockup on a real iPhone/iPad is still to be screenshot-verified in T9. | qa-report.md |

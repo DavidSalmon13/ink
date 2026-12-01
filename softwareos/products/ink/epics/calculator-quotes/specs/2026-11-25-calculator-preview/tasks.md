@@ -2,7 +2,7 @@
 
 > Epic: calculator-quotes
 > Spec: 2026-11-25-calculator-preview
-> Branch: feat/calculator-quotes/calculator-preview
+> Branch: feat/calculator-quotes/calculator-preview-aya-feedback
 > PR: https://github.com/DavidSalmon13/ink/pull/84
 
 ## Pricing  (PR 1)
@@ -23,4 +23,12 @@
 
 - [ ] T9 Screenshots iPhone + iPad vs `Calculator.html`; fix or record deviations (no `.ipad.html`; illustrative hint text) in the Changelog (AC7)
 - [ ] T10 HUMAN: Aya approves the copy text and prices 3 real past visits with the calculator and accepts the results; confirm the "similar" hint behaviour (AC7)
-- [x] T11 Run QA against acceptance criteria (qa skill)
+- [~] T11 Run QA against acceptance criteria (qa skill) — reopened: AC4/AC8 changed 2026-12-01, re-run
+
+## Change — Aya feedback  (2026-12-01)
+
+- [ ] T12 `features/calculator/item.ts`: add the six hard-tier placement chips (ribs/neck/hands/feet/spine/sternum) with Hebrew labels (confirm wording); they resolve to the `hard` tier via `placementTierOf` — no change to `estimate.ts`/`estimateTables` (AC4)
+- [ ] T13 `fixtures/pricing-vectors.json`: add a hard-placement case locking the 1.25 multiplier; the pricing unit tests read it (AC2, AC4)
+- [ ] T14 `features/calculator/ItemEditor.tsx`: "חזרה לאומדן" affordance on the זמן משוער field, shown only when `minutesOverride` is set, dispatching `minutesOverride: null` (AC4)
+- [ ] T15 `features/calculator/calculatorState.ts` + `CalculatorScreen.tsx`: a `reset` reducer action returning `initCalculatorState()`, invoked by a confirm-guarded "reset all" control; record the no-mockup deviation (AC8)
+- [ ] T16 Component tests in `__tests__/calculator.test.tsx`: hard placement raises the price, "חזרה לאומדן" reverts an override to the estimate, "reset all" clears items + options back to defaults (AC4, AC8)
