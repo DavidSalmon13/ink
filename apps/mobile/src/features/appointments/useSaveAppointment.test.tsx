@@ -58,14 +58,18 @@ const createInput: AppointmentInput = {
 
 const editInput: AppointmentInput = { ...createInput, version: 2 };
 
-function renderSaveAppointment() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+// renderHook is async in @testing-library/react-native 14 — it returns a Promise<RenderHookResult>.
+async function renderSaveAppointment() {
+  // gcTime: 0 so no cache-garbage-collection timer outlives the test (keeps Jest from warning about open handles).
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { gcTime: 0 } },
+  });
   const setQueryData = jest.spyOn(queryClient, 'setQueryData');
   const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
-  const { result } = renderHook(() => useSaveAppointment(), { wrapper });
+  const { result } = await renderHook(() => useSaveAppointment(), { wrapper });
   return { result, setQueryData, invalidateQueries };
 }
 
@@ -77,7 +81,7 @@ beforeEach(() => {
 describe('useSaveAppointment — success (AC7)', () => {
   it('create: calls saveAppointment, toasts, seeds the detail cache and invalidates the list', async () => {
     mockSaveAppointment.mockResolvedValue(SAVED);
-    const { result, setQueryData, invalidateQueries } = renderSaveAppointment();
+    const { result, setQueryData, invalidateQueries } = await renderSaveAppointment();
 
     await result.current.mutateAsync({ id: 'appt-1', input: createInput });
 
@@ -89,7 +93,7 @@ describe('useSaveAppointment — success (AC7)', () => {
 
   it('edit: passes the last-seen version through to saveAppointment unchanged', async () => {
     mockSaveAppointment.mockResolvedValue(SAVED);
-    const { result } = renderSaveAppointment();
+    const { result } = await renderSaveAppointment();
 
     await result.current.mutateAsync({ id: 'appt-1', input: editInput });
 
@@ -102,7 +106,7 @@ describe('useSaveAppointment — error mapping (AC7)', () => {
     mockSaveAppointment.mockRejectedValue(
       new ApiError(409, 'version_conflict', 'conflict', { current: SAVED }),
     );
-    const { result } = renderSaveAppointment();
+    const { result } = await renderSaveAppointment();
 
     await expect(result.current.mutateAsync({ id: 'appt-1', input: editInput })).rejects.toBeInstanceOf(
       ApiError,
@@ -114,7 +118,7 @@ describe('useSaveAppointment — error mapping (AC7)', () => {
     mockSaveAppointment.mockRejectedValue(
       new ApiError(422, 'validation_failed', 'invalid', { fields: { startAt: 'required' } }),
     );
-    const { result } = renderSaveAppointment();
+    const { result } = await renderSaveAppointment();
 
     await expect(
       result.current.mutateAsync({ id: 'appt-1', input: createInput }),
@@ -124,7 +128,7 @@ describe('useSaveAppointment — error mapping (AC7)', () => {
 
   it('NetworkError → offline toast and the mutation rejects', async () => {
     mockSaveAppointment.mockRejectedValue(new NetworkError());
-    const { result } = renderSaveAppointment();
+    const { result } = await renderSaveAppointment();
 
     await expect(
       result.current.mutateAsync({ id: 'appt-1', input: createInput }),

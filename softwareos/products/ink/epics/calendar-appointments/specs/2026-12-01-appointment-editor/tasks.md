@@ -18,7 +18,7 @@
 
 ## Save hook
 
-- [ ] T7 Add `useSaveAppointment` in `apps/mobile/src/features/appointments/useSaveAppointment.ts` mirroring `useSaveQuote`/`useSaveClient` — `useMutation` over `saveAppointment(api,id,input)` (`PUT /appointments/{id}`); on success toast + `setQueryData` detail seed (fresh version) + `invalidateQueries(['appointments'])`; map `version_conflict`/`validation_failed`/`NetworkError` to Hebrew toasts — make T3 pass (AC7)
+- [x] T7 Add `useSaveAppointment` in `apps/mobile/src/features/appointments/useSaveAppointment.ts` mirroring `useSaveQuote`/`useSaveClient` — `useMutation` over `saveAppointment(api,id,input)` (`PUT /appointments/{id}`); on success toast + `setQueryData` detail seed (fresh version) + `invalidateQueries(['appointments'])`; map `version_conflict`/`validation_failed`/`NetworkError` to Hebrew toasts — make T3 pass (AC7)
 
 ## Client picker
 
