@@ -1,7 +1,7 @@
 # Calculator & Quotes
 
 > Product: ../../mission.md
-> Status: in-progress
+> Status: done
 > Created: 2026-11-24 · Roles planned: PM, Tech
 
 ## Summary
