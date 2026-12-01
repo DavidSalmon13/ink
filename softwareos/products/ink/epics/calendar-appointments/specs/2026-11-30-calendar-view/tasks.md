@@ -4,6 +4,7 @@
 > Spec: 2026-11-30-calendar-view
 > Branch: feat/calendar-appointments/calendar-view
 > PR: https://github.com/DavidSalmon13/ink/pull/92
+> Reviewed: 2026-12-01 APPROVE
 
 ## Data & time
 
@@ -33,4 +34,4 @@
 - [x] T6 Jest + @testing-library/react-native tests `apps/mobile/__tests__/calendar.test.tsx`: day renders
       its appointments, client-name label + fallback, cancelled text/styling, now-line on today only,
       loading/error/empty, inert button/toggle (testing skill) (AC1–AC8)
-- [ ] T7 Run QA against acceptance criteria (qa skill) (AC1–AC8)
+- [x] T7 Run QA against acceptance criteria (qa skill) (AC1–AC8) — PASS WITH NOTES (see qa-report.md)

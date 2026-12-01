@@ -96,3 +96,4 @@ appointments are out of scope — this spec only displays.
 |---|---|---|---|---|
 | 2026-11-30 | David Schwartzman | created | Initial shaping (Both; mocked views only, editor entry points inert) | — |
 | 2026-12-01 | David Schwartzman | change | Resolve the client name shown on each appointment block on the device from the cached clients list by `clientId` — the appointment-api payload carries only `clientId`, not a name, but the mockups label every block with the client's name | — |
+| 2026-12-01 | David Schwartzman | deviation | iPad week grid uses `layout.hourHeight` (50px) rows and a 44px hour-gutter rather than the `Calendar.ipad.html` 56px rows/gutter — appointments and the now-line stay internally consistent against the grid, so the difference is a minor vertical-density nit, accepted rather than adding an iPad-only metric. Recorded per design-fidelity "Done means" §3 (code review LOW finding). | — |
