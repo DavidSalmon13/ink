@@ -6,19 +6,17 @@ The following standards apply to this work.
 
 ## frontend/design-fidelity
 
-# Design Fidelity
-
 The design in `design/` is the source of truth for every screen. Frontend work copies it;
 it doesn't reinterpret it.
 
-## Sources
+### Sources
 
 - `design/design-system/tokens.json`: every color, font size, spacing, radius, shadow, z-layer and touch size
 - `design/design-system/design-system.html`: component look and states (buttons, inputs, modal, toasts, empty/loading/error)
 - `design/pages/<Screen>.html` (iPhone 393×852) and `<Screen>.ipad.html` (iPad landscape 1180×820)
 - `design/design-system/README.md`: notes for the React Native build
 
-## Specs (`/shape-spec`)
+### Specs (`/shape-spec`)
 
 - Every spec that touches UI lists the matching `design/pages/*.html` file(s) in `references.md`
   under **Design**, and its UI tasks name the page they implement.
@@ -26,7 +24,7 @@ it doesn't reinterpret it.
   build it from existing components and tokens only, **or** add the mockup to `design/` first.
   Never invent a new visual style inside a task.
 
-## Implementation
+### Implementation
 
 - Styles come only from `tokens.json` (via the app's theme module). No hard-coded hex colors, font sizes,
   spacing or radii in components.
@@ -38,7 +36,7 @@ it doesn't reinterpret it.
 - Support light and dark mode with the tokens' paired values.
 - Status is never shown by color alone: every status dot has a text label.
 
-## Done means
+### Done means
 
 A UI task can be ticked only when:
 
@@ -52,13 +50,11 @@ A UI task can be ticked only when:
 
 ## global/git-workflow
 
-# Git Workflow
-
-## Base branch
+### Base branch
 
 Branch off `main` and open every PR against `main`.
 
-## Branch naming
+### Branch naming
 
 One branch per spec, named from the SoftwareOS slugs (no date prefixes):
 
@@ -73,7 +69,7 @@ chore/<slug>                          # everything else
 - Slugs are load-bearing — never rename an epic or spec after branches exist.
 - Never commit on `main`. Branch first.
 
-## Commits
+### Commits
 
 Conventional-commit-ish titles, scoped to the epic:
 
@@ -87,17 +83,12 @@ chore: bump CI node version
 - **Never `git commit --no-verify`.** Failing hooks mean fix the cause, not skip the check.
 - No force pushes to the default branch.
 
-## Pull requests
+### Pull requests
 
-- Open PRs with the **pr** skill — it runs verification, builds the title (`feat(<epic-slug>): <spec title>` / `fix(<epic-slug>): <bug title>`) and body from the spec, and writes the PR URL back to `tasks.md`.
+- Open PRs with the **pr** skill — it runs verification, builds the title and body from the spec, and writes the PR URL back to `tasks.md`.
 - Tasks incomplete → open as draft.
 
-## Production mode
+### Production mode
 
-When `softwareos/config.yml` has `mode: production`, the workflow tightens:
-
-- **Git itself is never gated.** Commit and push as usual — pushing is how CI runs and how a branch gets reviewed, so blocking it would obstruct the verification the mode is asking for. The gates live in the tools that can actually check something.
-- **A PR needs a passing `qa-report.md` and a recorded `> Reviewed:` line** (written by `/code-review`) before the pr skill will open it. A draft PR is for incomplete work, not for skipping verification.
-- **Unfixed HIGH or CRITICAL review findings block the merge**, rather than being advice.
-
-`/go-production` makes this transition and records any waivers; `/go-production --revert` goes back. Neither is a quiet config edit — both leave an entry in `softwareos/production-readiness.md`.
+This project is in `setup` mode; the production-mode tightening (gated `qa-report.md` + `> Reviewed:`)
+does not yet apply. See the standard for what changes under `mode: production`.

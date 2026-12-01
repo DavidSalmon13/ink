@@ -27,5 +27,6 @@ specs:
     status: shaped
     branch: feat/calendar-appointments/appointment-editor
     covers:
-      - apps/mobile/src/features/calendar/editor/**
-      - "the תור חדש create buttons and appointment-tap handlers in apps/mobile/src/features/calendar/CalendarScreen.tsx"
+      - apps/mobile/src/features/appointments/**
+      - apps/mobile/src/features/calendar/calendarDates.ts
+      - apps/mobile/src/features/calendar/CalendarScreen.tsx
