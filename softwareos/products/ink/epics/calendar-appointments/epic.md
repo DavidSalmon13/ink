@@ -1,7 +1,7 @@
 # Calendar & Appointments
 
 > Product: ../../mission.md
-> Status: in-progress
+> Status: done
 > Created: 2026-11-29 · Roles planned: PM, Tech
 
 ## Summary
