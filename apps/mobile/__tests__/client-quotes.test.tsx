@@ -175,17 +175,27 @@ describe('client quotes list (client-quotes AC1)', () => {
 });
 
 describe('delete a quote (client-quotes AC2)', () => {
-  it('deletes a quote after confirm and drops it from the list', async () => {
-    await render(<ClientQuotes clientId={CLIENT_ID} />, { wrapper: Providers });
-    await screen.findByLabelText(`הצעה: ${OLDER.title}`);
+  // This test runs the *real* delete mutation and its awaited list invalidation (unlike the stubbed-hook
+  // modal tests elsewhere), so the row only leaves after a mutation → DELETE → invalidate → refetch →
+  // re-render cycle. react-query drives those notifications through a setTimeout-based scheduler that
+  // starves under parallel CPU load, pushing the settle past jest's default 5 s test timeout (the flake
+  // the client-quotes QA flagged on 2026-11-27). Give the whole flow explicit headroom so it's
+  // deterministic under load; the operation itself finishes in a couple of seconds.
+  it(
+    'deletes a quote after confirm and drops it from the list',
+    async () => {
+      await render(<ClientQuotes clientId={CLIENT_ID} />, { wrapper: Providers });
+      await screen.findByLabelText(`הצעה: ${OLDER.title}`);
 
-    fireEvent.press(screen.getByLabelText(`מחיקת הצעה: ${OLDER.title}`));
-    fireEvent.press(await screen.findByRole('button', { name: 'מחיקה' }));
+      fireEvent.press(screen.getByLabelText(`מחיקת הצעה: ${OLDER.title}`));
+      fireEvent.press(await screen.findByRole('button', { name: 'מחיקה' }));
 
-    await waitFor(() => expect(deleted).toContain(OLDER.id));
-    await waitFor(() => expect(screen.queryByLabelText(`הצעה: ${OLDER.title}`)).toBeNull());
-    expect(screen.getByLabelText(`הצעה: ${NEWER.title}`)).toBeOnTheScreen();
-  });
+      await waitFor(() => expect(deleted).toContain(OLDER.id), { timeout: 8000 });
+      await waitFor(() => expect(screen.queryByLabelText(`הצעה: ${OLDER.title}`)).toBeNull(), { timeout: 8000 });
+      expect(screen.getByLabelText(`הצעה: ${NEWER.title}`)).toBeOnTheScreen();
+    },
+    20000,
+  );
 });
 
 describe('reopen a quote (client-quotes AC3)', () => {
