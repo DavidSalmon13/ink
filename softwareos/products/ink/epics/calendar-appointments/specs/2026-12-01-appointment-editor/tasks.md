@@ -22,7 +22,7 @@
 
 ## Client picker
 
-- [ ] T8 Lift `ClientPicker` from `apps/mobile/src/features/quotes/ClientPicker.tsx` to its natural home `apps/mobile/src/features/clients/`, updating the quotes import site and any barrel, so the editor imports it without a feature cycle (AC4)
+- [x] T8 Lift `ClientPicker` from `apps/mobile/src/features/quotes/ClientPicker.tsx` to its natural home `apps/mobile/src/features/clients/`, updating the quotes import site and any barrel, so the editor imports it without a feature cycle (AC4)
 
 ## Editor modal
 
