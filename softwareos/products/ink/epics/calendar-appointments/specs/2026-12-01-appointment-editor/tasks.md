@@ -9,7 +9,7 @@
 - [x] T1 Write failing unit tests for the Israel-time `startAt` composer in `apps/mobile/src/features/calendar/calendarDates.test.ts` — valid Y/M/D + H:M → correct UTC ISO instant, DST boundary cases, rejects invalid date/time components (AC5)
 - [x] T2 Write failing unit tests for the ₪→agorot (×100, integer) and agorot→₪ round-trip parsing used by the editor (AC6)
 - [x] T3 Write failing tests for `useSaveAppointment` in `apps/mobile/src/features/appointments/useSaveAppointment.test.ts` — create (fresh UUID, no `version`) and edit (spreads `version`) call `saveAppointment`; on success seeds detail via `setQueryData` and invalidates `['appointments']`; maps `version_conflict`/`validation_failed`/`NetworkError` to Hebrew outcomes (AC7)
-- [ ] T4 Write failing component tests for `AppointmentEditorModal` — renders required fields minus quote row; disabled save until client+valid date/time+description present; invalid date/time and >200-char description show inline Hebrew errors; cancel/close discards; absence of status/cancel/delete/notes/quote controls (AC2, AC4, AC5, AC6, AC8, AC9)
+- [x] T4 Write failing component tests for `AppointmentEditorModal` — renders required fields minus quote row; disabled save until client+valid date/time+description present; invalid date/time and >200-char description show inline Hebrew errors; cancel/close discards; absence of status/cancel/delete/notes/quote controls (AC2, AC4, AC5, AC6, AC8, AC9)
 
 ## Helpers
 
