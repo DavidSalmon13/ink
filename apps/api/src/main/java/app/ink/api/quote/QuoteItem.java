@@ -52,9 +52,6 @@ class QuoteItem {
 	@Column(name = "sketch_id")
 	private UUID sketchId;
 
-	@Column(name = "design_hours")
-	private Double designHours;
-
 	@Column(name = "estimated_minutes", nullable = false)
 	private int estimatedMinutes;
 
@@ -65,7 +62,7 @@ class QuoteItem {
 	}
 
 	QuoteItem(UUID id, int position, String description, String size, String detailLevel, String shading,
-			String bodyPlacement, String designSource, UUID sketchId, Double designHours, int estimatedMinutes,
+			String bodyPlacement, String designSource, UUID sketchId, int estimatedMinutes,
 			Integer estimatedMinutesOverride) {
 		this.id = id;
 		this.position = position;
@@ -76,7 +73,6 @@ class QuoteItem {
 		this.bodyPlacement = bodyPlacement;
 		this.designSource = designSource;
 		this.sketchId = sketchId;
-		this.designHours = designHours;
 		this.estimatedMinutes = estimatedMinutes;
 		this.estimatedMinutesOverride = estimatedMinutesOverride;
 	}
@@ -91,7 +87,6 @@ class QuoteItem {
 		this.bodyPlacement = other.bodyPlacement;
 		this.designSource = other.designSource;
 		this.sketchId = other.sketchId;
-		this.designHours = other.designHours;
 		this.estimatedMinutes = other.estimatedMinutes;
 		this.estimatedMinutesOverride = other.estimatedMinutesOverride;
 	}
@@ -107,7 +102,6 @@ class QuoteItem {
 				&& Objects.equals(detailLevel, other.detailLevel) && Objects.equals(shading, other.shading)
 				&& Objects.equals(bodyPlacement, other.bodyPlacement)
 				&& Objects.equals(designSource, other.designSource) && Objects.equals(sketchId, other.sketchId)
-				&& Objects.equals(designHours, other.designHours)
 				&& Objects.equals(estimatedMinutesOverride, other.estimatedMinutesOverride);
 	}
 
@@ -145,10 +139,6 @@ class QuoteItem {
 
 	UUID getSketchId() {
 		return sketchId;
-	}
-
-	Double getDesignHours() {
-		return designHours;
 	}
 
 	int getEstimatedMinutes() {

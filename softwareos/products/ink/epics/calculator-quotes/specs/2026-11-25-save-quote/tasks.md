@@ -13,7 +13,7 @@
 
 ## Quotes API  (PR 2)
 
-- [~] T4 `app.ink.api.quote` entities + repository: drop the `designHours` field, update the `designSource` enum values on `QuoteItem` (AC2, AC4) — reopened 2026-12-02
+- [x] T4 `app.ink.api.quote` entities + repository: drop the `designHours` field, update the `designSource` enum values on `QuoteItem` (AC2, AC4) — reopened 2026-12-02
 - [~] T5 `app/ink/api/quote/QuoteIT.java`: update the authoritative-recompute assertions to the additive totals; behaviour (versioning, 409, soft delete, client validation) unchanged (testing skill, TDD) (AC3, AC4) — reopened 2026-12-02
 - [~] T6 `QuoteController` + `QuoteService`: map the new `QuoteInput` (no `designHours`, new `designSource`) → pricing input; recompute via the additive `app.ink.api.pricing` — make T5 pass (AC3, AC4) — reopened 2026-12-02
 
