@@ -3,7 +3,7 @@
 > Epic: calculator-quotes
 > Spec: 2026-11-25-save-quote
 > Branch: feat/calculator-quotes/additive-pricing
-> PR: https://github.com/DavidSalmon13/ink/pull/85
+> PR: https://github.com/DavidSalmon13/ink/pull/85 · https://github.com/DavidSalmon13/ink/pull/100 (additive recalibration, draft)
 
 ## Schema & pricing  (PR 1)
 

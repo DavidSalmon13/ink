@@ -20,6 +20,6 @@ The device preview and the API's authoritative calculation always agree.
 
 | Spec | Status | Branch |
 |---|---|---|
-| [2026-11-25-calculator-preview](specs/2026-11-25-calculator-preview/spec.md) | in-progress | feat/calculator-quotes/calculator-preview · [#84](https://github.com/DavidSalmon13/ink/pull/84) · [#95](https://github.com/DavidSalmon13/ink/pull/95) |
-| [2026-11-25-save-quote](specs/2026-11-25-save-quote/spec.md) | in-progress | feat/calculator-quotes/save-quote · [#85](https://github.com/DavidSalmon13/ink/pull/85) |
+| [2026-11-25-calculator-preview](specs/2026-11-25-calculator-preview/spec.md) | in-progress | feat/calculator-quotes/calculator-preview · [#84](https://github.com/DavidSalmon13/ink/pull/84) · [#95](https://github.com/DavidSalmon13/ink/pull/95) · [#100](https://github.com/DavidSalmon13/ink/pull/100) |
+| [2026-11-25-save-quote](specs/2026-11-25-save-quote/spec.md) | in-progress | feat/calculator-quotes/save-quote · [#85](https://github.com/DavidSalmon13/ink/pull/85) · [#100](https://github.com/DavidSalmon13/ink/pull/100) |
 | [2026-11-26-client-quotes](specs/2026-11-26-client-quotes/spec.md) | done | feat/calculator-quotes/client-quotes · [#86](https://github.com/DavidSalmon13/ink/pull/86) |
