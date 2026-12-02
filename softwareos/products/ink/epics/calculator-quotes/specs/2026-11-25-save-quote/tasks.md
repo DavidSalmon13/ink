@@ -15,7 +15,7 @@
 
 - [x] T4 `app.ink.api.quote` entities + repository: drop the `designHours` field, update the `designSource` enum values on `QuoteItem` (AC2, AC4) — reopened 2026-12-02
 - [x] T5 `app/ink/api/quote/QuoteIT.java`: update the authoritative-recompute assertions to the additive totals (canonical M/medium item 75→95 min, computed 59750→75000; design/needle/discount case recomputed; two-item visit 145 min); behaviour (versioning, 409, soft delete, client validation) unchanged (testing skill, TDD) (AC3, AC4) — reopened 2026-12-02. Also updated `appointment/AppointmentIT.java` (`artist_sketch`→`ready_sketch`, cross-epic test, no price assertion). **Compiles clean; not executed here — `QuoteIT`/`AppointmentIT` use Testcontainers and no Docker runs on the Windows dev host (same environment waiver as the `screenshots`/IT notes in the Changelog). The pricing math they assert is verified green by `PricingVectorsTest`.**
-- [~] T6 `QuoteController` + `QuoteService`: map the new `QuoteInput` (no `designHours`, new `designSource`) → pricing input; recompute via the additive `app.ink.api.pricing` — make T5 pass (AC3, AC4) — reopened 2026-12-02
+- [x] T6 `QuoteController` + `QuoteService`: map the new `QuoteInput` (no `designHours`, new `designSource`, 4-level `detailLevel` validation patterns) → pricing input; recompute via the additive `app.ink.api.pricing` — make T5 pass (AC3, AC4) — reopened 2026-12-02
 
 ## Save from calculator  (PR 3)
 

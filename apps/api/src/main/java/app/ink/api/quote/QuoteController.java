@@ -44,12 +44,11 @@ class QuoteController {
 			@PositiveOrZero int position,
 			@NotBlank @Size(max = 200) String description,
 			@NotNull @Pattern(regexp = "XS|S|M|L|XL") String size,
-			@NotNull @Pattern(regexp = "simple|medium|high") String detailLevel,
+			@NotNull @Pattern(regexp = "minimal|medium|detailed|complex") String detailLevel,
 			@NotNull @Pattern(regexp = "none|light|full") String shading,
 			@NotBlank String bodyPlacement,
-			@NotNull @Pattern(regexp = "artist_sketch|client_reference|custom_design") String designSource,
+			@NotNull @Pattern(regexp = "ready_sketch|custom_adaptation|original_design") String designSource,
 			UUID sketchId,
-			@PositiveOrZero Double designHours,
 			@PositiveOrZero Integer estimatedMinutesOverride) {
 	}
 
@@ -75,7 +74,7 @@ class QuoteController {
 	}
 
 	record QuoteItemView(UUID id, int position, String description, String size, String detailLevel,
-			String shading, String bodyPlacement, String designSource, UUID sketchId, Double designHours,
+			String shading, String bodyPlacement, String designSource, UUID sketchId,
 			int estimatedMinutes, Integer estimatedMinutesOverride) {
 	}
 
