@@ -30,12 +30,15 @@ insert into settings (
 ) values (
     35000, 30, 33000, 20000,
     7000, 5000,
-    -- Time estimate: minutes = roundUpTo5(max(15, sizeBase × detail × shading × placement)).
+    -- Additive time estimate: minutes = roundUpTo5(max(15, sizeBase + detailAdd + shadingAdd + placementAdd)).
+    -- Size, detail, shading and placement each ADD minutes; designFee is a flat per-source fee in agorot and is
+    -- the only input that affects price directly (no design_hours).
     '{
-       "sizeBaseMinutes": {"XS": 20, "S": 40, "M": 75, "L": 120, "XL": 180},
-       "detail":          {"simple": 0.8, "medium": 1.0, "high": 1.35},
-       "shading":         {"none": 1.0, "light": 1.2, "full": 1.45},
-       "placement":       {"easy": 1.0, "medium": 1.1, "hard": 1.25}
+       "sizeBaseMinutes": {"XS": 40, "S": 55, "M": 75, "L": 110, "XL": 160},
+       "detail":          {"minimal": 0, "medium": 20, "detailed": 45, "complex": 75},
+       "shading":         {"none": 0, "light": 15, "full": 40},
+       "placement":       {"easy": 0, "medium": 15, "hard": 30},
+       "designFee":       {"ready_sketch": 0, "custom_adaptation": 10000, "original_design": 20000}
      }',
     '[
        {"label": "arm", "minutes": 180},

@@ -15,9 +15,8 @@ public record QuoteInput(List<Item> items, Options options) {
 			String detail,
 			String shading,
 			String placement,
+			/** Adds a flat fee by tier (see {@code estimateTables.designFee}); never affects time. */
 			String designSource,
-			/** Hours of custom-design work; billed only when {@code designSource == "custom_design"}. Nullable. */
-			Double designHours,
 			/** Aya's manual minutes; replaces the estimate for this item when set. Nullable. */
 			Integer estimatedMinutesOverride) {
 	}

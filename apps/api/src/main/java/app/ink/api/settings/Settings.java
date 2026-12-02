@@ -83,13 +83,15 @@ public class Settings extends SyncedEntity {
 
 	/**
 	 * The pure-pricing view of this row (no JPA/Spring) for {@code app.ink.api.quote.QuoteService} to recompute
-	 * a quote. The estimate tables are stored as editable JSON, so the nested numbers are coerced to the typed
-	 * maps the calculator expects ({@code sizeBaseMinutes} integer minutes; the multipliers doubles).
+	 * a quote under the additive model. The estimate tables are stored as editable JSON, so the nested numbers are
+	 * coerced to the typed maps the calculator expects: the size/detail/shading/placement offsets are integer
+	 * minutes and {@code designFee} is a flat per-source fee in agorot. {@code designHourlyRateAgorot} is no longer
+	 * read by the calculation (design is a flat tier now), but the column stays so Settings keeps its full shape.
 	 */
 	public PricingSettings pricing() {
-		return new PricingSettings(minimumPriceAgorot, minimumMinutes, hourlyRateAgorot, designHourlyRateAgorot,
-				extraNeedleCostAgorot, new PricingSettings.EstimateTables(intMap("sizeBaseMinutes"),
-						doubleMap("detail"), doubleMap("shading"), doubleMap("placement")));
+		return new PricingSettings(minimumPriceAgorot, minimumMinutes, hourlyRateAgorot, extraNeedleCostAgorot,
+				new PricingSettings.EstimateTables(intMap("sizeBaseMinutes"), intMap("detail"), intMap("shading"),
+						intMap("placement"), longMap("designFee")));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -103,9 +105,9 @@ public class Settings extends SyncedEntity {
 		return out;
 	}
 
-	private Map<String, Double> doubleMap(String key) {
-		Map<String, Double> out = new LinkedHashMap<>();
-		table(key).forEach((k, v) -> out.put(k, ((Number) v).doubleValue()));
+	private Map<String, Long> longMap(String key) {
+		Map<String, Long> out = new LinkedHashMap<>();
+		table(key).forEach((k, v) -> out.put(k, ((Number) v).longValue()));
 		return out;
 	}
 
