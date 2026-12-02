@@ -43,14 +43,14 @@ const SETTINGS: Settings = {
   minimumPriceAgorot: 35000,
   minimumMinutes: 30,
   hourlyRateAgorot: 33000,
-  designHourlyRateAgorot: 20000,
   needleOpeningCostAgorot: 7000,
   extraNeedleCostAgorot: 5000,
   estimateTables: {
-    sizeBaseMinutes: { XS: 20, S: 40, M: 75, L: 120, XL: 180 },
-    detail: { simple: 0.8, medium: 1.0, high: 1.35 },
-    shading: { none: 1.0, light: 1.2, full: 1.45 },
-    placement: { easy: 1.0, medium: 1.1, hard: 1.25 },
+    sizeBaseMinutes: { XS: 40, S: 55, M: 75, L: 110, XL: 160 },
+    detail: { minimal: 0, medium: 20, detailed: 45, complex: 75 },
+    shading: { none: 0, light: 15, full: 40 },
+    placement: { easy: 0, medium: 15, hard: 30 },
+    designFee: { ready_sketch: 0, custom_adaptation: 10000, original_design: 20000 },
   },
   calibrationPoints: [
     { label: 'arm', minutes: 180 },
@@ -115,27 +115,27 @@ async function renderCalculator() {
 
 describe('item editor', () => {
   it('prefills the estimate and recomputes it live when a control changes', async () => {
-    // M · simple · none · forearm → roundUpTo5(75 × 0.8) = 60; summary visit = 60 דק׳.
+    // M · minimal · none · forearm → 75 + 0 + 0 + 0 = 75; summary visit = 75 דק׳.
     const field = await renderCalculator();
-    expect(field).toHaveDisplayValue('60');
-    expect(screen.getByText(minutes(60))).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('75');
+    expect(screen.getByText(minutes(75))).toBeOnTheScreen();
 
-    // Detail → high: roundUpTo5(75 × 1.35) = 105.
-    await fireEvent.press(screen.getByRole('radio', { name: 'גבוהה' }));
-    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('105');
-    expect(screen.getByText(minutes(105))).toBeOnTheScreen();
+    // Detail → מורכב מאוד (complex, +75): 75 + 75 = 150.
+    await fireEvent.press(screen.getByRole('radio', { name: 'מורכב מאוד' }));
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('150');
+    expect(screen.getByText(minutes(150))).toBeOnTheScreen();
   });
 
   it('shows the "similar" hint from the pre-override estimate, and the override drives the visit time', async () => {
     const field = await renderCalculator();
-    // Estimate 60 → nearest calibration point is rose (60).
-    expect(screen.getByText('דומה: ורד ≈ 60 דק׳')).toBeOnTheScreen();
+    // Estimate 75 → nearest calibration point is cherry (80).
+    expect(screen.getByText('דומה: דובדבן ≈ 80 דק׳')).toBeOnTheScreen();
 
     await fireEvent.changeText(field, '90');
     // The visit minutes follow the override…
     expect(screen.getByText(minutes(90))).toBeOnTheScreen();
-    // …but the hint still reflects the estimate (60), not the override.
-    expect(screen.getByText('דומה: ורד ≈ 60 דק׳')).toBeOnTheScreen();
+    // …but the hint still reflects the estimate (75), not the override.
+    expect(screen.getByText('דומה: דובדבן ≈ 80 דק׳')).toBeOnTheScreen();
   });
 
   it('adds and removes tattoo cards with "קעקוע נוסף"', async () => {
@@ -156,19 +156,20 @@ describe('item editor', () => {
 describe('options and summary', () => {
   it('applies an amount (₪) discount to the whole visit', async () => {
     await renderCalculator();
-    // base for the default item = 35,000 + (60 − 30) × 550 = 51,500 agorot (515 ₪).
+    // base for the default item = 35,000 + (75 − 30) × 550 = 59,750 agorot (597.50 ₪).
     await fireEvent.press(screen.getByRole('radio', { name: '₪' }));
     await fireEvent.changeText(screen.getByLabelText('סכום הנחה'), '95');
 
     expect(screen.getByText(money(-9500))).toBeOnTheScreen(); // −95 ₪ discount row
-    expect(screen.getByText(money(42000))).toBeOnTheScreen(); // 515 − 95 = 420 ₪ total
+    // 59,750 − 9,500 = 50,250 → rounded up to the next 50 ₪ = 55,000 (550 ₪) total.
+    expect(screen.getByText(money(55000))).toBeOnTheScreen();
   });
 
   it('applies a percent (%) discount', async () => {
     await renderCalculator();
-    // 10% of 51,500 = 5,150 → computed 46,350 (463.50 ₪).
+    // 10% of 59,750 = 5,975 → 53,775 → rounded up to the next 50 ₪ = 55,000 (550 ₪).
     await fireEvent.changeText(screen.getByLabelText('סכום הנחה'), '10');
-    expect(screen.getByText(money(46350))).toBeOnTheScreen();
+    expect(screen.getByText(money(55000))).toBeOnTheScreen();
   });
 
   it('lets a manual price override the computed total', async () => {
@@ -185,13 +186,14 @@ describe('copy quote', () => {
     const field = await renderCalculator();
 
     await fireEvent.changeText(screen.getByLabelText('תיאור קעקוע 1'), 'ורד');
-    await fireEvent.press(screen.getByRole('radio', { name: 'עדינות' })); // shading light → estimate 75
-    expect(field).toHaveDisplayValue('75');
+    await fireEvent.press(screen.getByRole('radio', { name: 'עדינות' })); // shading light (+15) → estimate 90
+    expect(field).toHaveDisplayValue('90');
 
     await fireEvent.press(screen.getByRole('button', { name: 'העתקת הצעה' }));
 
+    // base(90) = 35,000 + 60 × 550 = 68,000 → rounded up to 70,000 (700 ₪, whole shekels show no decimals).
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
-      ['הצעת מחיר', '', 'ורד · M · עדינות · 75 דק׳', '', 'משך ביקור: 75 דק׳', 'סה״כ: 597.50 ₪'].join('\n'),
+      ['הצעת מחיר', '', 'ורד · M · עדינות · 90 דק׳', '', 'משך ביקור: 90 דק׳', 'סה״כ: 700 ₪'].join('\n'),
     );
     expect(await screen.findByText('ההצעה הועתקה')).toBeOnTheScreen();
     // save-quote adds the "שמירת הצעה" button; copying still works with no client, and saving stays disabled.
@@ -204,21 +206,21 @@ describe('copy quote', () => {
 describe('Aya feedback', () => {
   it('raises the estimate and the price when a hard-tier placement is chosen (AC4)', async () => {
     const field = await renderCalculator();
-    // Default M · simple · none · forearm (easy tier): estimate 60, base = total = 515 ₪.
-    expect(field).toHaveDisplayValue('60');
-    expect(screen.getAllByText(money(51500)).length).toBeGreaterThan(0);
+    // Default M · minimal · none · forearm (easy tier): estimate 75, base 597.50 → total 600 ₪.
+    expect(field).toHaveDisplayValue('75');
+    expect(screen.getAllByText(money(60000)).length).toBeGreaterThan(0);
 
-    // צלעות (ribs) is a hard-tier chip (×1.25): roundUpTo5(75 × 0.8 × 1.25) = 75 → base = total = 597.50 ₪.
+    // צלעות (ribs) is a hard-tier chip (+30 min): 75 + 30 = 105 → base 762.50 → total 800 ₪.
     await fireEvent.press(screen.getByRole('togglebutton', { name: 'צלעות' }));
-    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('75');
-    expect(screen.getAllByText(money(59750)).length).toBeGreaterThan(0);
-    // The cheaper easy-tier price is gone — the hard placement moved the number up.
-    expect(screen.queryByText(money(51500))).not.toBeOnTheScreen();
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('105');
+    expect(screen.getAllByText(money(80000)).length).toBeGreaterThan(0);
+    // The cheaper easy-tier total is gone — the hard placement moved the number up.
+    expect(screen.queryByText(money(60000))).not.toBeOnTheScreen();
   });
 
   it('"חזרה לאומדן" clears a manual minutes override back to the estimate (AC4)', async () => {
     const field = await renderCalculator();
-    expect(field).toHaveDisplayValue('60');
+    expect(field).toHaveDisplayValue('75');
     // The affordance only appears once the minutes are overridden.
     expect(screen.queryByLabelText('חזרה לאומדן')).not.toBeOnTheScreen();
 
@@ -228,9 +230,9 @@ describe('Aya feedback', () => {
 
     await fireEvent.press(screen.getByLabelText('חזרה לאומדן'));
     // Reverted: the field shows the estimate again, the affordance is gone, the visit follows the estimate.
-    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('60');
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('75');
     expect(screen.queryByLabelText('חזרה לאומדן')).not.toBeOnTheScreen();
-    expect(screen.getByText(minutes(60))).toBeOnTheScreen();
+    expect(screen.getByText(minutes(75))).toBeOnTheScreen();
   });
 
   it('"reset all" clears items and options back to a fresh single item after confirmation (AC8)', async () => {
@@ -248,11 +250,11 @@ describe('Aya feedback', () => {
     expect(screen.getByText('לאפס את המחשבון?')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'איפוס' }));
 
-    // Back to defaults: one item, estimate 60, no discount, base = total = 515 ₪, with the confirmation toast.
+    // Back to defaults: one item, estimate 75, no discount, total 600 ₪, with the confirmation toast.
     expect(screen.queryByLabelText('תיאור קעקוע 2')).not.toBeOnTheScreen();
-    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('60');
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('75');
     expect(screen.getByLabelText('סכום הנחה')).toHaveDisplayValue('');
-    expect(screen.getAllByText(money(51500)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(money(60000)).length).toBeGreaterThan(0);
     expect(await screen.findByText('המחשבון אופס')).toBeOnTheScreen();
   });
 });

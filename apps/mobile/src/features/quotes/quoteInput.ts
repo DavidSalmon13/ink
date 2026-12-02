@@ -71,7 +71,6 @@ export function buildQuoteInput(
       bodyPlacement: item.placement,
       designSource: item.designSource,
       sketchId: null,
-      designHours: item.designSource === 'custom_design' ? priced.designHours : null,
       estimatedMinutesOverride: priced.estimatedMinutesOverride,
     };
   });

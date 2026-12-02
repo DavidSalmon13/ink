@@ -39,8 +39,6 @@ export interface QuoteItem {
   designSource: DesignSource;
   /** Nullable with no backing table until the Sketch epic. */
   sketchId: string | null;
-  /** Hours of custom-design work; null unless `designSource === 'custom_design'`. */
-  designHours: number | null;
   estimatedMinutes: number;
   /** Aya's manual minutes; null when the estimate is used. */
   estimatedMinutesOverride: number | null;
@@ -74,7 +72,6 @@ export interface QuoteItemInput {
   bodyPlacement: string;
   designSource: DesignSource;
   sketchId?: string | null;
-  designHours?: number | null;
   estimatedMinutesOverride?: number | null;
 }
 

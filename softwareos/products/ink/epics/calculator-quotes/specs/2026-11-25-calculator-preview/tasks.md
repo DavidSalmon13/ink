@@ -14,10 +14,10 @@
 ## Calculator UI  (PR 2)
 
 - [x] T4 `features/calculator/useSettings.ts` (TanStack Query over `getSettings`) + loading/error states wired in the screen (AC7)
-- [~] T5 `features/calculator/ItemEditor.tsx` per `Calculator.html` `.item`: size / **4-level** detail / shading / **new design-source** (סקיצה מוכנה / התאמה אישית / עיצוב מקורי) segmented controls, placement chips, **remove the שעות עיצוב field**, estimate field + override + "דומה:" hint; live recompute (AC3, AC4) — reopened 2026-12-02
+- [x] T5 `features/calculator/ItemEditor.tsx` per `Calculator.html` `.item`: size / **4-level** detail / shading / **new design-source** (סקיצה מוכנה / התאמה אישית / עיצוב מקורי) segmented controls, placement chips, **remove the שעות עיצוב field**, estimate field + override + "דומה:" hint; live recompute (AC3, AC4) — reopened 2026-12-02
 - [x] T6 `features/calculator/CalculatorScreen.tsx`: multiple items (קעקוע נוסף / remove), "אפשרויות נוספות" (needle stepper, הנחה %/₪, מחיר ידני), `Summary.tsx` card; replace the placeholder in `app/(tabs)/calculator.tsx` (AC4, AC5)
 - [x] T7 `features/calculator/copyQuoteText.ts` + "העתקת הצעה" → expo-clipboard + toast "ההצעה הועתקה"; no client, nothing saved, no Save button (AC6)
-- [~] T8 Component tests `apps/mobile/__tests__/calculator.test.tsx`: the new 4-level detail + design-source controls update estimate + summary live, flat design fee, round-to-50 total, override skips rounding, similar hint, percent/amount discount, copy-text format (AC4, AC5, AC6) — reopened 2026-12-02
+- [x] T8 Component tests `apps/mobile/__tests__/calculator.test.tsx`: the new 4-level detail + design-source controls update estimate + summary live, flat design fee, round-to-50 total, override skips rounding, similar hint, percent/amount discount, copy-text format (AC4, AC5, AC6) — reopened 2026-12-02
 
 ## Verification  (PR 3)
 
