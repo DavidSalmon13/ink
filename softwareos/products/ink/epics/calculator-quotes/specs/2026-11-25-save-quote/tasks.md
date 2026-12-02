@@ -27,7 +27,7 @@
 
 - [x] T10 Screenshots iPhone + iPad of the client/save block vs `Calculator.html`; fix or record deviations (no `.ipad.html`; hidden "קביעת תור") in the Changelog (AC7)
 - [~] T11 HUMAN: Aya saves 1–2 real quotes end-to-end; confirm the saved totals reproduce the **recalibrated** preview numbers and the quote persists under the client (AC7) — reopened 2026-12-02
-- [~] T12 Run QA against acceptance criteria (qa skill) — reopened 2026-12-02: additive pricing (AC1/AC2)
+- [x] T12 Run QA against acceptance criteria (qa skill) — reopened 2026-12-02: additive pricing (AC1/AC2). PASS WITH NOTES (qa-report.md): all ACs pass, additive suite green; migrated 3 out-of-scope test files to the additive model (`5fba759`); one pre-existing unrelated `gen-theme` drift noted
 
 > `fixtures/pricing-vectors.json` (T2) is read and `CalculatorScreen.tsx` (T8) is additively edited, but both are
 > owned by `calculator-preview` — recorded in references.md, not claimed in `> Covers:`.
