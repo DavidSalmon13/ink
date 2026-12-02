@@ -235,6 +235,24 @@ describe('Aya feedback', () => {
     expect(screen.getByText(minutes(75))).toBeOnTheScreen();
   });
 
+  it('a manual minutes override is dropped when a pricing parameter changes, so the time follows the new estimate (AC4)', async () => {
+    const field = await renderCalculator();
+    // M · minimal · none · forearm → estimate 75.
+    expect(field).toHaveDisplayValue('75');
+
+    // Aya types a manual time; the visit follows it and the "חזרה לאומדן" affordance appears.
+    await fireEvent.changeText(field, '90');
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('90');
+    expect(screen.getByLabelText('חזרה לאומדן')).toBeOnTheScreen();
+
+    // Then she changes the size to L — the override is dropped and the time snaps to the new estimate
+    // (L · minimal · none · forearm → 110), not stuck at the hand-typed 90.
+    await fireEvent.press(screen.getByRole('radio', { name: 'L 12–20' }));
+    expect(screen.getByLabelText('זמן משוער')).toHaveDisplayValue('110');
+    expect(screen.getByText(minutes(110))).toBeOnTheScreen();
+    expect(screen.queryByLabelText('חזרה לאומדן')).not.toBeOnTheScreen();
+  });
+
   it('"reset all" clears items and options back to a fresh single item after confirmation (AC8)', async () => {
     const field = await renderCalculator();
 

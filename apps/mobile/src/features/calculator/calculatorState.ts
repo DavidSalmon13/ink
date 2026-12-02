@@ -4,6 +4,19 @@ import type { DiscountType, QuoteInput, QuoteOptionsInput } from '@/pricing';
 
 import { newItem, toQuoteItem, type ItemState } from './item';
 
+/**
+ * The item fields that drive the time estimate. Changing any of them drops a manual minutes override
+ * (see `patchItem`) so the "זמן משוער" field follows the new estimate — editing size / detail / shading /
+ * placement / source means the piece changed, so the old hand-typed time no longer applies.
+ */
+const ESTIMATE_FIELDS: readonly (keyof ItemState)[] = [
+  'size',
+  'detail',
+  'shading',
+  'placement',
+  'designSource',
+];
+
 export type DiscountKind = 'percent' | 'amount';
 
 /**
@@ -53,13 +66,19 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       // Keep at least one item — the screen only offers "remove" when more than one exists.
       if (state.items.length <= 1) return state;
       return { ...state, items: state.items.filter((item) => item.id !== action.id) };
-    case 'patchItem':
+    case 'patchItem': {
+      // Changing a parameter that drives the estimate drops any manual minutes override so the time
+      // field reverts to the fresh estimate — unless the patch sets `minutesOverride` itself (the field
+      // being typed into, or "חזרה לאומדן" clearing it), which must win.
+      const resetsOverride =
+        !('minutesOverride' in action.patch) &&
+        ESTIMATE_FIELDS.some((field) => field in action.patch);
+      const patch = resetsOverride ? { ...action.patch, minutesOverride: null } : action.patch;
       return {
         ...state,
-        items: state.items.map((item) =>
-          item.id === action.id ? { ...item, ...action.patch } : item,
-        ),
+        items: state.items.map((item) => (item.id === action.id ? { ...item, ...patch } : item)),
       };
+    }
     case 'patchOptions':
       return { ...state, options: { ...state.options, ...action.patch } };
     case 'reset':
