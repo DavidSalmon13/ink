@@ -43,14 +43,14 @@ const SETTINGS: Settings = {
   minimumPriceAgorot: 35000,
   minimumMinutes: 30,
   hourlyRateAgorot: 33000,
-  designHourlyRateAgorot: 20000,
   needleOpeningCostAgorot: 7000,
   extraNeedleCostAgorot: 5000,
   estimateTables: {
-    sizeBaseMinutes: { XS: 20, S: 40, M: 75, L: 120, XL: 180 },
-    detail: { simple: 0.8, medium: 1.0, high: 1.35 },
-    shading: { none: 1.0, light: 1.2, full: 1.45 },
-    placement: { easy: 1.0, medium: 1.1, hard: 1.25 },
+    sizeBaseMinutes: { XS: 40, S: 55, M: 75, L: 110, XL: 160 },
+    detail: { minimal: 0, medium: 20, detailed: 45, complex: 75 },
+    shading: { none: 0, light: 15, full: 40 },
+    placement: { easy: 0, medium: 15, hard: 30 },
+    designFee: { ready_sketch: 0, custom_adaptation: 10000, original_design: 20000 },
   },
   calibrationPoints: [{ label: 'rose', minutes: 60 }],
   autoLockSeconds: 120,
@@ -237,10 +237,10 @@ describe('save quote (save-quote AC6)', () => {
       position: 0,
       description: 'ורד',
       size: 'M',
-      detailLevel: 'simple',
+      detailLevel: 'minimal',
       shading: 'none',
       bodyPlacement: 'forearm', // the raw placement id — the server resolves the time tier
-      designSource: 'artist_sketch',
+      designSource: 'ready_sketch',
     });
     expect(typeof items[0].id).toBe('string');
   });

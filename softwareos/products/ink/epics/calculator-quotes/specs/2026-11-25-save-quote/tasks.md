@@ -19,9 +19,9 @@
 
 ## Save from calculator  (PR 3)
 
-- [~] T7 `apps/mobile/src/api/quotes.ts` + types: update `QuoteItem` / `QuoteInput` to drop `designHours` and use the new `designSource` enum (AC5) — reopened 2026-12-02
-- [~] T8 `apps/mobile/src/features/quotes/`: build `QuoteInput` from the recalibrated calculator state (new `designSource`, no `designHours`); client picker / save sheet / "שמירת הצעה" otherwise unchanged (AC6, AC7) — reopened 2026-12-02
-- [~] T9 Component tests `apps/mobile/__tests__/save-quote.test.tsx`: `QuoteInput` built from the new calculator state (testing skill) (AC6) — reopened 2026-12-02
+- [x] T7 `apps/mobile/src/api/quotes.ts` + types: update `QuoteItem` / `QuoteInput` to drop `designHours` and use the new `designSource` enum (AC5) — reopened 2026-12-02; source landed in `f006eff` (quotes.ts/fromQuote.ts/quoteInput.ts drop `designHours`, types import the additive `DesignSource`/`Detail` from `@/pricing`)
+- [x] T8 `apps/mobile/src/features/quotes/`: build `QuoteInput` from the recalibrated calculator state (new `designSource`, no `designHours`); client picker / save sheet / "שמירת הצעה" otherwise unchanged (AC6, AC7) — reopened 2026-12-02; `buildQuoteInput` reuses the additive `toQuoteItem`/`toQuoteOptions` converters (no local mapping), landed in `f006eff`
+- [x] T9 Component tests `apps/mobile/__tests__/save-quote.test.tsx`: `QuoteInput` built from the new calculator state (testing skill) (AC6) — reopened 2026-12-02: seeded `SETTINGS` → additive `estimateTables` (4-level detail + `designFee`, no `designHourlyRate`), asserts `detailLevel: minimal` / `designSource: ready_sketch`; 6/6 green
 
 ## Verification  (PR 4)
 
