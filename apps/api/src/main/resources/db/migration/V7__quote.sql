@@ -34,15 +34,15 @@ create table quote_item (
     position                   integer not null check (position >= 0),
     description                text    not null check (char_length(description) <= 200),
     size                       text    not null check (size in ('XS', 'S', 'M', 'L', 'XL')),
-    detail_level               text    not null check (detail_level in ('simple', 'medium', 'high')),
+    detail_level               text    not null
+                                   check (detail_level in ('minimal', 'medium', 'detailed', 'complex')),
     shading                    text    not null check (shading in ('none', 'light', 'full')),
     body_placement             text    not null,
     design_source              text    not null
-                                   check (design_source in ('artist_sketch', 'client_reference', 'custom_design')),
+                                   check (design_source in ('ready_sketch', 'custom_adaptation', 'original_design')),
     -- Nullable, no FK until the Sketch epic adds the sketch table.
     sketch_id                  uuid,
-    -- Hours of custom design work; only custom_design items add a design fee. Null otherwise.
-    design_hours               numeric(6, 2) check (design_hours >= 0),
+    -- Design source adds a flat per-item fee by tier (Settings.estimateTables.designFee); there is no design_hours.
     -- Server-recomputed estimate; the override, when set, is what the visit minutes use.
     estimated_minutes          integer not null check (estimated_minutes >= 0),
     estimated_minutes_override integer check (estimated_minutes_override >= 0)
