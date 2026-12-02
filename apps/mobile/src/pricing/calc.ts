@@ -1,6 +1,7 @@
 import type { Settings } from '@/api/settings';
 
 import { estimateItemMinutes } from './estimate';
+import { roundUpTo50 } from './roundUpTo50';
 import type { QuoteInput, QuoteItemInput, QuoteOptionsInput, QuoteBreakdown } from './types';
 
 /** Minutes this item contributes to the visit: the manual override, else the estimate. */
@@ -25,7 +26,9 @@ export function applyDiscount(subtotal: number, options: QuoteOptionsInput): num
 
 /**
  * Prices a visit from the seeded Settings. The minimum/needle-opening fee is charged once per visit
- * (`minimumPriceAgorot`); every money line is an integer number of agorot and every minute an integer.
+ * (`minimumPriceAgorot`, including the first `minimumMinutes`). Design-source adds a flat per-item fee;
+ * the recommended price is rounded UP to the next 50 ₪ as the last step, which a manual override skips.
+ * Every money line is an integer number of agorot and every minute an integer.
  */
 export function calcQuote(input: QuoteInput, settings: Settings): QuoteBreakdown {
   const { items, options } = input;
@@ -43,11 +46,7 @@ export function calcQuote(input: QuoteInput, settings: Settings): QuoteBreakdown
     settings.minimumPriceAgorot + Math.round((extraMinutes * settings.hourlyRateAgorot) / 60);
 
   const design = items.reduce(
-    (sum, item) =>
-      sum +
-      (item.designSource === 'custom_design'
-        ? Math.round((item.designHours ?? 0) * settings.designHourlyRateAgorot)
-        : 0),
+    (sum, item) => sum + (settings.estimateTables.designFee[item.designSource] ?? 0),
     0,
   );
 
@@ -55,7 +54,8 @@ export function calcQuote(input: QuoteInput, settings: Settings): QuoteBreakdown
   const subtotal = base + design + extras;
 
   const discount = applyDiscount(subtotal, options);
-  const computed = Math.max(0, subtotal - discount);
+  const discounted = Math.max(0, subtotal - discount);
+  const computed = roundUpTo50(discounted);
   const final = options.priceOverrideAgorot ?? computed;
 
   return {

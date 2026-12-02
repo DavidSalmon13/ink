@@ -3,6 +3,7 @@
 > Spec: spec.md
 > Date: 2026-12-01 · QA by: David Schwartzman · Mode: setup
 > Verdict: PASS WITH NOTES
+> Stale: spec changed 2026-12-02 (Acceptance Criteria AC1/AC2/AC4/AC5 — additive pricing recalibration) — rerun the qa skill
 
 ## Acceptance Criteria
 

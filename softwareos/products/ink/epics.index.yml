@@ -2,7 +2,7 @@
 generated: 2026-12-01
 product: ink
 epics:
-  - { slug: calculator-quotes, name: Calculator & Quotes, status: done, spec_count: 3, path: epics/calculator-quotes/ }
+  - { slug: calculator-quotes, name: Calculator & Quotes, status: in-progress, spec_count: 3, path: epics/calculator-quotes/ }
   - { slug: calendar-appointments, name: Calendar & Appointments, status: in-progress, spec_count: 2, path: epics/calendar-appointments/ }
   - { slug: clients, name: Clients, status: done, spec_count: 3, path: epics/clients/ }
   - { slug: foundation, name: Foundation, status: in-progress, spec_count: 5, path: epics/foundation/ }

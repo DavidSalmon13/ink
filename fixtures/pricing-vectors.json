@@ -1,17 +1,17 @@
 {
-  "_comment": "Shared pricing test vectors for the Calculator & Quotes epic (calculator-preview spec, AC2). The TypeScript src/pricing unit tests read this file; the save-quote Java pricing tests MUST reuse it so both copies agree (architecture.md Gotchas). All money is integer agorot; all minutes integer. Discount rounding is round-half-up (toward +infinity). `placement` on an item is the resolved tier (easy|medium|hard); `designHours` only adds a fee for designSource=custom_design; discountValue is a percent for discountType=percent and agorot for discountType=amount.",
+  "_comment": "Shared pricing test vectors for the Calculator & Quotes epic (calculator-preview AC2). The TypeScript src/pricing unit tests read this file; the save-quote Java pricing tests MUST reuse it so both copies agree (architecture.md Gotchas). ADDITIVE model (recalibrated with Aya 2026-12-02): estimatedMinutes = roundUpTo5(max(15, sizeBase + detailAdd + shadingAdd + placementAdd)) — size, detail, shading and placement each ADD minutes. design = Σ items estimateTables.designFee[designSource] (a flat per-item fee; design-source affects price only, never time). base = minimumPriceAgorot + max(0, visitMinutes − 30) × 5.5 ₪. subtotal = base + design + extras. discount: percent subtracts round-half-up(subtotal × value/100); amount subtracts min(subtotal, value). computed = roundUpTo50(subtotal − discount) — the recommended price rounds UP to the next 50 ₪ (5000 agorot) as the LAST step. final = priceOverrideAgorot ?? computed — a manual override is used as entered and SKIPS the 50 ₪ rounding. All money is integer agorot; all minutes integer. `placement` on an item is the resolved tier (easy|medium|hard); discountValue is a percent for discountType=percent and agorot for discountType=amount.",
   "settings": {
     "minimumPriceAgorot": 35000,
     "minimumMinutes": 30,
     "hourlyRateAgorot": 33000,
-    "designHourlyRateAgorot": 20000,
     "needleOpeningCostAgorot": 7000,
     "extraNeedleCostAgorot": 5000,
     "estimateTables": {
-      "sizeBaseMinutes": { "XS": 20, "S": 40, "M": 75, "L": 120, "XL": 180 },
-      "detail": { "simple": 0.8, "medium": 1.0, "high": 1.35 },
-      "shading": { "none": 1.0, "light": 1.2, "full": 1.45 },
-      "placement": { "easy": 1.0, "medium": 1.1, "hard": 1.25 }
+      "sizeBaseMinutes": { "XS": 40, "S": 55, "M": 75, "L": 110, "XL": 160 },
+      "detail": { "minimal": 0, "medium": 20, "detailed": 45, "complex": 75 },
+      "shading": { "none": 0, "light": 15, "full": 40 },
+      "placement": { "easy": 0, "medium": 15, "hard": 30 },
+      "designFee": { "ready_sketch": 0, "custom_adaptation": 10000, "original_design": 20000 }
     },
     "calibrationPoints": [
       { "label": "arm", "minutes": 180 },
@@ -33,10 +33,18 @@
     { "note": "zero stays zero", "input": 0, "expected": 0 }
   ],
 
+  "roundUpTo50": [
+    { "note": "735 shekel -> 750", "input": 73500, "expected": 75000 },
+    { "note": "a multiple of 50 shekel stays", "input": 75000, "expected": 75000 },
+    { "note": "just over a multiple rounds up", "input": 50001, "expected": 55000 },
+    { "note": "just under rounds up", "input": 49999, "expected": 50000 },
+    { "note": "zero stays zero", "input": 0, "expected": 0 }
+  ],
+
   "estimateFromProduct": [
-    { "note": "15-minute floor: product below 15 is floored to 15", "product": 12, "expected": 15 },
+    { "note": "15-minute floor: raw minutes below 15 is floored to 15", "product": 12, "expected": 15 },
     { "note": "floor boundary", "product": 15, "expected": 15 },
-    { "note": "above the floor rounds up", "product": 16, "expected": 20 },
+    { "note": "above the floor rounds up to 5", "product": 16, "expected": 20 },
     { "note": "rounds up", "product": 72, "expected": 75 },
     { "note": "exact multiple", "product": 120, "expected": 120 }
   ],
@@ -59,94 +67,165 @@
 
   "cases": [
     {
-      "name": "rose-m-simple (calibration: rose M simple = 60)",
+      "name": "aya-anchor (S + minimal + light + hard = 100 min -> 735 -> 750 shekel)",
       "items": [
-        { "description": "ורד", "size": "M", "detail": "simple", "shading": "none", "placement": "easy", "designSource": "artist_sketch" }
+        { "description": "עוגן אַיה", "size": "S", "detail": "minimal", "shading": "light", "placement": "hard", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [60], "visitMinutes": 60, "base": 51500, "design": 0, "extras": 0, "discount": 0, "subtotal": 51500, "computed": 51500, "final": 51500 }
+      "expected": { "itemsEstimatedMinutes": [100], "visitMinutes": 100, "base": 73500, "design": 0, "extras": 0, "discount": 0, "subtotal": 73500, "computed": 75000, "final": 75000 }
     },
     {
-      "name": "arm-xl (calibration: arm XL = 180)",
+      "name": "xs-base (XS minimal/none/easy = 40 min; base 40,500 rounds up to 450 shekel)",
       "items": [
-        { "description": "זרוע", "size": "XL", "detail": "medium", "shading": "none", "placement": "easy", "designSource": "artist_sketch" }
+        { "description": "זעיר", "size": "XS", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [180], "visitMinutes": 180, "base": 117500, "design": 0, "extras": 0, "discount": 0, "subtotal": 117500, "computed": 117500, "final": 117500 }
+      "expected": { "itemsEstimatedMinutes": [40], "visitMinutes": 40, "base": 40500, "design": 0, "extras": 0, "discount": 0, "subtotal": 40500, "computed": 45000, "final": 45000 }
     },
     {
-      "name": "deer-l (calibration: deer L = 120)",
+      "name": "s-base (S minimal/none/easy = 55 min)",
       "items": [
-        { "description": "צבי", "size": "L", "detail": "medium", "shading": "none", "placement": "easy", "designSource": "artist_sketch" }
+        { "description": "קטן", "size": "S", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [120], "visitMinutes": 120, "base": 84500, "design": 0, "extras": 0, "discount": 0, "subtotal": 84500, "computed": 84500, "final": 84500 }
+      "expected": { "itemsEstimatedMinutes": [55], "visitMinutes": 55, "base": 48750, "design": 0, "extras": 0, "discount": 0, "subtotal": 48750, "computed": 50000, "final": 50000 }
     },
     {
-      "name": "cherry-m (calibration: cherry M ~ 75)",
+      "name": "m-base (M minimal/none/easy = 75 min)",
       "items": [
-        { "description": "דובדבן", "size": "M", "detail": "medium", "shading": "none", "placement": "easy", "designSource": "artist_sketch" }
+        { "description": "בינוני", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 0, "subtotal": 59750, "computed": 59750, "final": 59750 }
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 0, "subtotal": 59750, "computed": 60000, "final": 60000 }
     },
     {
-      "name": "neck-m-hard (hard placement ×1.25: same M/medium/none as cherry-m but hard → 93.75 → 95, base 70750)",
+      "name": "l-base (L minimal/none/easy = 110 min)",
       "items": [
-        { "description": "צוואר", "size": "M", "detail": "medium", "shading": "none", "placement": "hard", "designSource": "artist_sketch" }
+        { "description": "גדול", "size": "L", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [95], "visitMinutes": 95, "base": 70750, "design": 0, "extras": 0, "discount": 0, "subtotal": 70750, "computed": 70750, "final": 70750 }
+      "expected": { "itemsEstimatedMinutes": [110], "visitMinutes": 110, "base": 79000, "design": 0, "extras": 0, "discount": 0, "subtotal": 79000, "computed": 80000, "final": 80000 }
     },
     {
-      "name": "mockup-full (Calculator.html: two items, custom design, extra needle, 95 shekel amount discount -> 1,000 shekel)",
+      "name": "xl-base (XL minimal/none/easy = 160 min)",
       "items": [
-        { "description": "ורד עם גבעול", "size": "M", "detail": "simple", "shading": "light", "placement": "easy", "designSource": "artist_sketch" },
-        { "description": "דובדבנים", "size": "S", "detail": "medium", "shading": "none", "placement": "medium", "designSource": "custom_design", "designHours": 1 }
+        { "description": "גדול מאוד", "size": "XL", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
-      "options": { "extraNeedles": 1, "discountType": "amount", "discountValue": 9500, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [75, 45], "visitMinutes": 120, "base": 84500, "design": 20000, "extras": 5000, "discount": 9500, "subtotal": 109500, "computed": 100000, "final": 100000 }
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [160], "visitMinutes": 160, "base": 106500, "design": 0, "extras": 0, "discount": 0, "subtotal": 106500, "computed": 110000, "final": 110000 }
     },
     {
-      "name": "percent-discount-rounding (15% of 59,750 = 8,962.5 -> round half up 8,963)",
+      "name": "m-medium-detail (+20 min -> 95)",
       "items": [
-        { "description": "דובדבן", "size": "M", "detail": "medium", "shading": "none", "placement": "easy", "designSource": "artist_sketch" }
+        { "description": "פירוט בינוני", "size": "M", "detail": "medium", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [95], "visitMinutes": 95, "base": 70750, "design": 0, "extras": 0, "discount": 0, "subtotal": 70750, "computed": 75000, "final": 75000 }
+    },
+    {
+      "name": "m-detailed (+45 min -> 120)",
+      "items": [
+        { "description": "הרבה פרטים", "size": "M", "detail": "detailed", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [120], "visitMinutes": 120, "base": 84500, "design": 0, "extras": 0, "discount": 0, "subtotal": 84500, "computed": 85000, "final": 85000 }
+    },
+    {
+      "name": "m-complex (+75 min -> 150)",
+      "items": [
+        { "description": "מורכב מאוד", "size": "M", "detail": "complex", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [150], "visitMinutes": 150, "base": 101000, "design": 0, "extras": 0, "discount": 0, "subtotal": 101000, "computed": 105000, "final": 105000 }
+    },
+    {
+      "name": "m-full-shading (+40 min -> 115)",
+      "items": [
+        { "description": "מילוי מלא", "size": "M", "detail": "minimal", "shading": "full", "placement": "easy", "designSource": "ready_sketch" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [115], "visitMinutes": 115, "base": 81750, "design": 0, "extras": 0, "discount": 0, "subtotal": 81750, "computed": 85000, "final": 85000 }
+    },
+    {
+      "name": "m-medium-placement (+15 min -> 90)",
+      "items": [
+        { "description": "מיקום מעוגל", "size": "M", "detail": "minimal", "shading": "none", "placement": "medium", "designSource": "ready_sketch" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [90], "visitMinutes": 90, "base": 68000, "design": 0, "extras": 0, "discount": 0, "subtotal": 68000, "computed": 70000, "final": 70000 }
+    },
+    {
+      "name": "design-adaptation (flat +100 shekel, no time)",
+      "items": [
+        { "description": "התאמה אישית", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "custom_adaptation" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 10000, "extras": 0, "discount": 0, "subtotal": 69750, "computed": 70000, "final": 70000 }
+    },
+    {
+      "name": "design-original (flat +200 shekel, no time)",
+      "items": [
+        { "description": "עיצוב מקורי", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "original_design" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 20000, "extras": 0, "discount": 0, "subtotal": 79750, "computed": 80000, "final": 80000 }
+    },
+    {
+      "name": "extra-needles (2 x 50 shekel)",
+      "items": [
+        { "description": "שתי מחטים נוספות", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
+      ],
+      "options": { "extraNeedles": 2, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 10000, "discount": 0, "subtotal": 69750, "computed": 70000, "final": 70000 }
+    },
+    {
+      "name": "percent-discount-halfup (15% of 59,750 = 8,962.5 -> round half up 8,963; then round up to 50)",
+      "items": [
+        { "description": "הנחת אחוזים", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "percent", "discountValue": 15, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 8963, "subtotal": 59750, "computed": 50787, "final": 50787 }
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 8963, "subtotal": 59750, "computed": 55000, "final": 55000 }
     },
     {
-      "name": "price-override (manual final price wins over the computed subtotal)",
+      "name": "amount-discount-lands-on-50 (97.50 shekel off -> 50,000 exact, stays)",
       "items": [
-        { "description": "דובדבן", "size": "M", "detail": "medium", "shading": "none", "placement": "easy", "designSource": "artist_sketch" }
+        { "description": "הנחת סכום", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
-      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": 50000 },
-      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 0, "subtotal": 59750, "computed": 59750, "final": 50000 }
+      "options": { "extraNeedles": 0, "discountType": "amount", "discountValue": 9750, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 9750, "subtotal": 59750, "computed": 50000, "final": 50000 }
     },
     {
-      "name": "minutes-override-and-amount-clamp (per-item override drives time; amount discount clamps to subtotal, never below 0)",
+      "name": "amount-discount-clamp-to-zero (discount larger than subtotal -> 0)",
       "items": [
-        { "description": "זעיר", "size": "XS", "detail": "simple", "shading": "none", "placement": "easy", "designSource": "artist_sketch", "estimatedMinutesOverride": 60 }
+        { "description": "הנחה גדולה מהסכום", "size": "XS", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
-      "options": { "extraNeedles": 0, "discountType": "amount", "discountValue": 999999, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [20], "visitMinutes": 60, "base": 51500, "design": 0, "extras": 0, "discount": 51500, "subtotal": 51500, "computed": 0, "final": 0 }
+      "options": { "extraNeedles": 0, "discountType": "amount", "discountValue": 99999999, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [40], "visitMinutes": 40, "base": 40500, "design": 0, "extras": 0, "discount": 40500, "subtotal": 40500, "computed": 0, "final": 0 }
     },
     {
-      "name": "below-minimum-minutes (visit under 30 min charges the minimum only, max(0, ...) = 0)",
+      "name": "price-override-skips-rounding (manual 555.55 shekel wins over computed 600; NOT rounded)",
       "items": [
-        { "description": "זעיר", "size": "XS", "detail": "simple", "shading": "none", "placement": "easy", "designSource": "artist_sketch" }
+        { "description": "מחיר ידני", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": 55555 },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 0, "subtotal": 59750, "computed": 60000, "final": 55555 }
+    },
+    {
+      "name": "minutes-override (estimate 75 shown, visit uses the manual 50)",
+      "items": [
+        { "description": "אומדן ידני", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch", "estimatedMinutesOverride": 50 }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [20], "visitMinutes": 20, "base": 35000, "design": 0, "extras": 0, "discount": 0, "subtotal": 35000, "computed": 35000, "final": 35000 }
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 50, "base": 46000, "design": 0, "extras": 0, "discount": 0, "subtotal": 46000, "computed": 50000, "final": 50000 }
     },
     {
-      "name": "two-custom-designs (design fee sums per custom item; sketch item in mockup already proves artist_sketch adds no fee)",
+      "name": "multi-item (two tattoos; one adaptation fee; 230 min total)",
       "items": [
-        { "description": "עיצוב א", "size": "M", "detail": "medium", "shading": "none", "placement": "easy", "designSource": "custom_design", "designHours": 1 },
-        { "description": "עיצוב ב", "size": "S", "detail": "simple", "shading": "none", "placement": "easy", "designSource": "custom_design", "designHours": 0.5 }
+        { "description": "פריט מורכב", "size": "M", "detail": "detailed", "shading": "full", "placement": "medium", "designSource": "custom_adaptation" },
+        { "description": "פריט קטן", "size": "S", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [75, 35], "visitMinutes": 110, "base": 79000, "design": 30000, "extras": 0, "discount": 0, "subtotal": 109000, "computed": 109000, "final": 109000 }
+      "expected": { "itemsEstimatedMinutes": [175, 55], "visitMinutes": 230, "base": 145000, "design": 10000, "extras": 0, "discount": 0, "subtotal": 155000, "computed": 155000, "final": 155000 }
     }
   ]
 }

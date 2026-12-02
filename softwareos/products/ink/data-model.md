@@ -41,9 +41,10 @@ erDiagram
 
 ### Settings (single row)
 `minimumPriceAgorot` (35000), `minimumMinutes` (30), `hourlyRateAgorot` (33000 → 5.5 ₪/min),
-`designHourlyRateAgorot` (20000, suggested value), `needleOpeningCostAgorot` (7000, internal business figure only),
-`extraNeedleCostAgorot` (5000, tentative), `estimateTables` (JSON — the size base minutes and
-the detail/shading/placement multipliers below, all editable), `calibrationPoints` (JSON: arm 180, back 180,
+`needleOpeningCostAgorot` (7000, internal business figure only),
+`extraNeedleCostAgorot` (5000, tentative), `estimateTables` (JSON — the size base minutes, the
+detail/shading/placement **added minutes**, and the per-design-source **flat fee** below, all editable),
+`calibrationPoints` (JSON: arm 180, back 180,
 cherry 80, figure with book 120, rose 60, deer 120 minutes), `autoLockSeconds`, `timezone`
 (`Asia/Jerusalem`), `testEmail` (phase 2).
 
@@ -67,39 +68,44 @@ booked as **several appointments** (sessions of a large piece).
 
 ### QuoteItem — one tattoo within the visit
 `id, quoteId, position, description, size, detailLevel, shading, bodyPlacement,
-designSource (artist_sketch|client_reference|custom_design), sketchId?, designHours?,
+designSource (ready_sketch|custom_adaptation|original_design), sketchId?,
 estimatedMinutes (calculated), estimatedMinutesOverride?`.
 
 **Pricing (per visit):**
 ```
 visitMinutes = Σ items (override ?? estimated)
-base         = 350 ₪ + max(0, visitMinutes − 30) × 5.5 ₪     ← minimum/needle fee once per visit
-design       = Σ custom_design items: designHours × designHourlyRate
+base         = 350 ₪ + max(0, visitMinutes − 30) × 5.5 ₪     ← minimum/needle fee once per visit, incl. first 30 min
+design       = Σ items: designFee(designSource)                ← flat per-item fee by source
 extras       = extraNeedles × extraNeedleCost                   ← only if added under "more options"
 subtotal     = base + design + extras
-final        = priceOverride ?? applyDiscount(subtotal)   ← discount applies to the whole subtotal, design fee included
+discounted   = applyDiscount(subtotal)                          ← discount applies to the whole subtotal, design fee included
+final        = priceOverride ?? roundUpTo50(discounted)         ← recommended price rounds UP to the next 50 ₪; a manual override skips rounding
 ```
-Placement affects time only, never price directly. Artist sketch or client reference = no design fee.
+Size, detail, shading and placement affect **time** (added minutes); design source is the only input that
+affects **price** directly. `designFee`: סקיצה מוכנה (ready) = 0 ₪, התאמה אישית משמעותית (adaptation) =
+100 ₪, עיצוב מקורי מאפס (original) = 200 ₪.
 
 **Time estimate (per item):**
 ```
-estimatedMinutes = roundUpTo5( max(15, sizeBase × detail × shading × placement) )
+estimatedMinutes = roundUpTo5( max(15, sizeBase + detailAdd + shadingAdd + placementAdd) )   ← additive minutes
 ```
 
-| Size | Base min | | Detail | × | | Shading | × | | Placement | × |
+| Size | Base min | | Detail | + min | | Shading | + min | | Placement | + min |
 |---|---|---|---|---|---|---|---|---|---|---|
-| XS (≤ 3 cm) | 20 | | simple | 0.8 | | none (line only) | 1.0 | | easy: forearm, outer arm, thigh, calf | 1.0 |
-| S (3–7 cm) | 40 | | medium | 1.0 | | light | 1.2 | | medium: back, shoulder, chest, wrist, ankle | 1.1 |
-| M (7–12 cm) | 75 | | high | 1.35 | | full | 1.45 | | hard: ribs, neck, hands, feet, spine, sternum | 1.25 |
-| L (12–20 cm) | 120 | | | | | | | | | |
-| XL (20 cm+ / half sleeve, back piece) | 180 | | | | | | | | | |
+| XS (≤ 3 cm) | 40 | | מינימליסטי (minimal) | 0 | | none (line only) | 0 | | easy: forearm, outer arm, thigh, calf | 0 |
+| S (3–6 cm) | 55 | | בינוני (medium) | 20 | | light / dots | 15 | | medium: back, shoulder, chest, wrist, ankle | 15 |
+| M (7–12 cm) | 75 | | הרבה פרטים (detailed) | 45 | | full / significant | 40 | | hard: ribs, neck, hands, feet, spine, sternum | 30 |
+| L (13–20 cm) | 110 | | מורכב מאוד (complex) | 75 | | | | | | |
+| XL (20 cm+ / half sleeve, back piece) | 160 | | | | | | | | | |
 
-- Design source doesn't change tattoo time; custom design time is the separate `designHours`.
+- Design source doesn't change tattoo time; it adds the flat `designFee` above. There is no `designHours`.
 - All numbers live in `Settings.estimateTables` and can be edited. The estimate is a starting point and
   Aya can always override it (`estimatedMinutesOverride`).
-- Checked against the calibration points: rose M × simple = 60 ✓, deer/figure with book L = 120 ✓,
-  arm XL = 180 ✓, cherry M ≈ 75 (calibration 80) ✓, back XL × 1.1 ≈ 200 (calibration 180, close).
-  The calculator shows the nearest calibration point as a hint ("similar: rose ≈ 60 min").
+- Worked anchor (Aya, 2026-12-02): S + minimal + light + hard = 55 + 0 + 15 + 30 = 100 min →
+  base 350 ₪ + 70 × 5.5 = 735 ₪ → rounded **750 ₪**.
+- `calibrationPoints` are **empirical** minutes real pieces took (arm 180, back 180, cherry 80,
+  figure with book 120, rose 60, deer 120); the calculator shows the nearest one as a hint
+  ("similar: rose ≈ 60 min"). They are independent of the formula above.
 - Phase 2 can retune the tables from recorded `actualMinutes`.
 
 ### Appointment
@@ -188,7 +194,7 @@ deliveryStatus (queued|sent|failed|skipped_no_consent), providerMessageId?, erro
 |---|---|---|
 | 1 | Can one quote be booked as several appointments? | **Yes**: `Quote 1 → many Appointment` |
 | 2 | Does the discount also apply to the design fee? | **Yes**: discount applies to the whole subtotal |
-| 3 | Time-estimate formula | **Tech lead's call**: size base × detail × shading × placement, editable tables (see Quote section) |
+| 3 | Time-estimate formula | **Additive** (recalibrated with Aya 2026-12-02): size base + detail + shading + placement **added minutes**; design source adds a flat ₪ fee (not time); the recommended price rounds up to the next 50 ₪. Editable tables (see Quote section). Superseded the earlier multiplicative `size × detail × shading × placement`. |
 | 4 | Do quotes expire? | **No** |
 | 5 | Record client requests for sketch variations? | **No** |
 | 6 | Must a reserved sketch be linked to a client? | **Yes**: required when `status = reserved` |

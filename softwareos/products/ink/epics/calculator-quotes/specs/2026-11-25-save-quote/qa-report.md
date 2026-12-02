@@ -3,6 +3,7 @@
 > Spec: spec.md
 > Date: 2026-12-01 · QA by: David Schwartzman · Mode: setup
 > Verdict: PASS WITH NOTES
+> Stale: spec changed 2026-12-02 (Acceptance Criteria AC1/AC2 — additive pricing recalibration; shared vectors regenerated) — rerun the qa skill
 
 Report of record. Supersedes the 2026-11-26 interim run — the Verification group (T10 screenshots, T11 Aya end-to-end save) is now closed, so AC7 is fully verified. The feature shipped in PR #85 (merged); this run re-verifies against current `main`.
 
