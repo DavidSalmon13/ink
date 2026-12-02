@@ -22,3 +22,10 @@ specs:
       - /calendar
       - apps/mobile/src/features/calendar/**
       - "apps/mobile/app/(tabs)/calendar.tsx"
+  - folder: 2026-12-01-appointment-editor
+    slug: appointment-editor
+    status: shaped
+    branch: feat/calendar-appointments/appointment-editor
+    covers:
+      - apps/mobile/src/features/calendar/editor/**
+      - "the תור חדש create buttons and appointment-tap handlers in apps/mobile/src/features/calendar/CalendarScreen.tsx"
