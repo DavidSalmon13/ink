@@ -30,9 +30,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * Quotes: {@code PUT /quotes/{id}} create-or-update under the versioned-write rules with the server's
  * authoritative recompute from the seeded {@code Settings} row (client-sent prices ignored), {@code GET}
  * list-by-client / by-id, and the idempotent soft {@code DELETE}. The expected prices below are computed from
- * the V3 seed (min 350 ₪ / 30 min, 330 ₪/h, design 200 ₪/h, extra needle 50 ₪) with the data-model estimate
- * tables, so they are the same numbers the mobile preview shows for the same input (AC7). Tests share one
- * database, so each creates its own client and quotes with fresh UUIDs and asserts on those ids only.
+ * the V3 seed (min 350 ₪ / 30 min, 330 ₪/h, extra needle 50 ₪) under the additive estimate (size + detail +
+ * shading + placement minutes) with the flat per-source design fee (ready 0 / adaptation 100 ₪ / original 200 ₪)
+ * and the 50 ₪ round-up, so they are the same numbers the mobile preview shows for the same input (AC7). Tests
+ * share one database, so each creates its own client and quotes with fresh UUIDs and asserts on those ids only.
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -189,27 +190,28 @@ class QuoteIT {
         UUID client = createClient("נועה ברק");
         UUID id = UUID.randomUUID();
 
-        // One M / medium / none / forearm (easy) / artist_sketch item: estimate 75 min; base only.
+        // One M / medium / none / forearm (easy) / ready_sketch item: 75 + 20 = 95 min; base only.
+        // base = 35000 + round((95−30) × 33000 / 60) = 35000 + 35750 = 70750 → round up to 50 ₪ = 75000.
         ResponseEntity<Map<String, Object>> res =
-                putQuote(id, quote(client, "פרח יד", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+                putQuote(id, quote(client, "פרח יד", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
         Map<String, Object> q = res.getBody();
         assertThat(q).containsEntry("id", id.toString()).containsEntry("clientId", client.toString())
                 .containsEntry("title", "פרח יד");
         assertThat(version(q)).isZero();
-        assertThat(money(q, "estimatedMinutesTotal")).isEqualTo(75);
-        assertThat(money(q, "computedPriceAgorot")).isEqualTo(59750);
-        assertThat(money(q, "finalPriceAgorot")).isEqualTo(59750);
+        assertThat(money(q, "estimatedMinutesTotal")).isEqualTo(95);
+        assertThat(money(q, "computedPriceAgorot")).isEqualTo(75000);
+        assertThat(money(q, "finalPriceAgorot")).isEqualTo(75000);
         assertThat(items(q)).hasSize(1);
-        assertThat(money(items(q).get(0), "estimatedMinutes")).isEqualTo(75);
+        assertThat(money(items(q).get(0), "estimatedMinutes")).isEqualTo(95);
     }
 
     @Test
     void theServerRecomputesAndIgnoresClientSentPricesAndMinutes() {
         UUID client = createClient("מאיה לוי");
         Map<String, Object> body = quote(client, "זרוע",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         // A hostile / stale client sends its own totals; the server must overwrite them from Settings.
         body.put("computedPriceAgorot", 1);
         body.put("finalPriceAgorot", 2);
@@ -218,19 +220,18 @@ class QuoteIT {
 
         Map<String, Object> q = putQuote(UUID.randomUUID(), body).getBody();
 
-        assertThat(money(q, "computedPriceAgorot")).isEqualTo(59750);
-        assertThat(money(q, "finalPriceAgorot")).isEqualTo(59750);
-        assertThat(money(q, "estimatedMinutesTotal")).isEqualTo(75);
-        assertThat(money(items(q).get(0), "estimatedMinutes")).isEqualTo(75);
+        assertThat(money(q, "computedPriceAgorot")).isEqualTo(75000);
+        assertThat(money(q, "finalPriceAgorot")).isEqualTo(75000);
+        assertThat(money(q, "estimatedMinutesTotal")).isEqualTo(95);
+        assertThat(money(items(q).get(0), "estimatedMinutes")).isEqualTo(95);
     }
 
     @Test
     void designFeeExtraNeedlesAndDiscountAllFoldIntoTheComputedPrice() {
         UUID client = createClient("תמר אדלר");
-        // M/medium/none/forearm custom_design 2h: base 59750 + design 40000 + 2 needles 10000 = 109750,
-        // then 10% off → 109750 − round(10975) = 98775.
-        Map<String, Object> item = item(0, "M", "medium", "none", "forearm", "custom_design");
-        item.put("designHours", 2.0);
+        // M/medium/none/forearm original_design (flat 200 ₪): base 70750 + design 20000 + 2 needles 10000 = 100750,
+        // then 10% off → 100750 − round(10075) = 90675 → round up to 50 ₪ = 95000.
+        Map<String, Object> item = item(0, "M", "medium", "none", "forearm", "original_design");
         Map<String, Object> body = quote(client, "חצי שרוול", item);
         body.put("extraNeedles", 2);
         body.put("discountType", "percent");
@@ -238,45 +239,45 @@ class QuoteIT {
 
         Map<String, Object> q = putQuote(UUID.randomUUID(), body).getBody();
 
-        assertThat(money(q, "computedPriceAgorot")).isEqualTo(98775);
-        assertThat(money(q, "finalPriceAgorot")).isEqualTo(98775);
+        assertThat(money(q, "computedPriceAgorot")).isEqualTo(95000);
+        assertThat(money(q, "finalPriceAgorot")).isEqualTo(95000);
     }
 
     @Test
     void aPriceOverrideReplacesTheFinalPriceButNotTheComputedOne() {
         UUID client = createClient("דנה פרידמן");
         Map<String, Object> body = quote(client, "קבוע",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         body.put("priceOverrideAgorot", 40000);
 
         Map<String, Object> q = putQuote(UUID.randomUUID(), body).getBody();
 
-        assertThat(money(q, "computedPriceAgorot")).isEqualTo(59750);
+        assertThat(money(q, "computedPriceAgorot")).isEqualTo(75000);
         assertThat(money(q, "finalPriceAgorot")).isEqualTo(40000);
     }
 
     @Test
     void visitMinutesSumItemsUsingEachItemsOverrideWhenSet() {
         UUID client = createClient("יעל שגיא");
-        Map<String, Object> second = item(1, "S", "simple", "none", "forearm", "artist_sketch");
+        Map<String, Object> second = item(1, "S", "minimal", "none", "forearm", "ready_sketch");
         second.put("estimatedMinutesOverride", 50);
         Map<String, Object> body = quote(client, "שתי עבודות",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"), second);
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"), second);
 
         Map<String, Object> q = putQuote(UUID.randomUUID(), body).getBody();
 
-        // item 0 estimate 75, item 1 estimate 35 but overridden to 50 → visit 125 min.
-        assertThat(money(q, "estimatedMinutesTotal")).isEqualTo(125);
-        assertThat(money(items(q).get(0), "estimatedMinutes")).isEqualTo(75);
-        assertThat(money(items(q).get(1), "estimatedMinutes")).isEqualTo(35);
-        // base = 35000 + round((125−30) × 33000 / 60) = 35000 + 52250 = 87250.
-        assertThat(money(q, "computedPriceAgorot")).isEqualTo(87250);
+        // item 0 estimate 95 (75 + 20), item 1 estimate 55 but overridden to 50 → visit 145 min.
+        assertThat(money(q, "estimatedMinutesTotal")).isEqualTo(145);
+        assertThat(money(items(q).get(0), "estimatedMinutes")).isEqualTo(95);
+        assertThat(money(items(q).get(1), "estimatedMinutes")).isEqualTo(55);
+        // base = 35000 + round((145−30) × 33000 / 60) = 35000 + 63250 = 98250 → round up to 50 ₪ = 100000.
+        assertThat(money(q, "computedPriceAgorot")).isEqualTo(100000);
     }
 
     @Test
     void savingAQuoteNeverCreatesAnAppointment() {
         UUID client = createClient("רוני אבן");
-        createQuote(quote(client, "בלי תור", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        createQuote(quote(client, "בלי תור", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         // The appointment table exists (V9, calendar-appointments epic), but saving a quote must never book
         // one — an appointment is only created through the appointments API.
@@ -292,7 +293,7 @@ class QuoteIT {
         UUID client = createClient("ליה מור");
         UUID id = UUID.randomUUID();
         Map<String, Object> body = quote(client, "חזרה",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         ResponseEntity<Map<String, Object>> first = putQuote(id, body);
         assertThat(first.getStatusCode()).isEqualTo(HttpStatus.OK);
 
@@ -306,10 +307,10 @@ class QuoteIT {
     @Test
     void updateWithTheCurrentVersionSavesAndBumpsIt() {
         UUID client = createClient("נטע ברזילי");
-        UUID id = createQuote(quote(client, "כותרת", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID id = createQuote(quote(client, "כותרת", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         Map<String, Object> edit = quote(client, "כותרת חדשה",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         edit.put("version", 0);
         ResponseEntity<Map<String, Object>> res = putQuote(id, edit);
 
@@ -322,16 +323,16 @@ class QuoteIT {
     @SuppressWarnings("unchecked")
     void aStaleVersionIs409WithTheCurrentRecord() {
         UUID client = createClient("אורי");
-        UUID id = createQuote(quote(client, "מקורי", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID id = createQuote(quote(client, "מקורי", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         Map<String, Object> iPad = quote(client, "מהאייפד",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         iPad.put("version", 0);
         assertThat(putQuote(id, iPad).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         // The iPhone still holds version 0.
         Map<String, Object> iPhone = quote(client, "מהאייפון",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         iPhone.put("version", 0);
         ResponseEntity<Map<String, Object>> res = putQuote(id, iPhone);
 
@@ -346,11 +347,11 @@ class QuoteIT {
     @Test
     void puttingToASoftDeletedQuoteIs404() {
         UUID client = createClient("מיכל");
-        UUID id = createQuote(quote(client, "נמחק", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID id = createQuote(quote(client, "נמחק", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
         jdbc.update("update quote set deleted_at = now() where id = ?", id);
 
         Map<String, Object> edit = quote(client, "חזרה",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         edit.put("version", 0);
 
         assertThat(putQuote(id, edit).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
@@ -361,7 +362,7 @@ class QuoteIT {
     @Test
     void aMissingClientIsValidationFailed() {
         Map<String, Object> body = quote(UUID.randomUUID(), "ללא לקוח",
-                item(0, "M", "medium", "none", "forearm", "artist_sketch"));
+                item(0, "M", "medium", "none", "forearm", "ready_sketch"));
         body.remove("clientId");
 
         ResponseEntity<Map<String, Object>> res = putQuote(UUID.randomUUID(), body);
@@ -373,14 +374,14 @@ class QuoteIT {
     @Test
     void anUnknownOrDeletedClientIs404() {
         ResponseEntity<Map<String, Object>> unknown = putQuote(UUID.randomUUID(),
-                quote(UUID.randomUUID(), "לקוח לא קיים", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+                quote(UUID.randomUUID(), "לקוח לא קיים", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
         assertThat(unknown.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(error(unknown)).containsEntry("code", "not_found");
 
         UUID client = createClient("דור");
         jdbc.update("update client set deleted_at = now() where id = ?", client);
         ResponseEntity<Map<String, Object>> dead = putQuote(UUID.randomUUID(),
-                quote(client, "לקוח מחוק", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+                quote(client, "לקוח מחוק", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
         assertThat(dead.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
@@ -390,10 +391,10 @@ class QuoteIT {
     void listByClientReturnsOnlyThatClientsLiveQuotesNewestFirst() {
         UUID client = createClient("גלית ורד");
         UUID other = createClient("אחר");
-        UUID first = createQuote(quote(client, "ראשונה", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
-        UUID second = createQuote(quote(client, "שנייה", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
-        UUID third = createQuote(quote(client, "שלישית", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
-        UUID elsewhere = createQuote(quote(other, "אחרת", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID first = createQuote(quote(client, "ראשונה", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
+        UUID second = createQuote(quote(client, "שנייה", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
+        UUID third = createQuote(quote(client, "שלישית", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
+        UUID elsewhere = createQuote(quote(other, "אחרת", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         List<String> ids = listIds(client);
 
@@ -404,8 +405,8 @@ class QuoteIT {
     @Test
     void listExcludesSoftDeletedQuotes() {
         UUID client = createClient("ענבר");
-        UUID kept = createQuote(quote(client, "נשארת", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
-        UUID gone = createQuote(quote(client, "נמחקת", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID kept = createQuote(quote(client, "נשארת", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
+        UUID gone = createQuote(quote(client, "נמחקת", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
         jdbc.update("update quote set deleted_at = now() where id = ?", gone);
 
         assertThat(listIds(client)).containsExactly(kept.toString()).doesNotContain(gone.toString());
@@ -414,11 +415,11 @@ class QuoteIT {
     @Test
     void getByIdReturnsTheStoredPricesAndItemsAndUnknownOrDeletedIs404() {
         UUID client = createClient("שקד");
-        UUID id = createQuote(quote(client, "לקריאה", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID id = createQuote(quote(client, "לקריאה", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         Map<String, Object> q = getQuote(id).getBody();
         assertThat(q).containsEntry("id", id.toString());
-        assertThat(money(q, "computedPriceAgorot")).isEqualTo(59750);
+        assertThat(money(q, "computedPriceAgorot")).isEqualTo(75000);
         assertThat(items(q)).hasSize(1);
 
         assertThat(getQuote(UUID.randomUUID()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
@@ -429,7 +430,7 @@ class QuoteIT {
     @Test
     void refetchingAQuoteReproducesTheSameNumbers() {
         UUID client = createClient("אגם");
-        UUID id = createQuote(quote(client, "שחזור", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID id = createQuote(quote(client, "שחזור", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         Map<String, Object> created = getQuote(id).getBody();
         Map<String, Object> refetched = getQuote(id).getBody();
@@ -442,7 +443,7 @@ class QuoteIT {
     @Test
     void deleteIsSoftAndIdempotent() {
         UUID client = createClient("טל");
-        UUID id = createQuote(quote(client, "למחיקה", item(0, "M", "medium", "none", "forearm", "artist_sketch")));
+        UUID id = createQuote(quote(client, "למחיקה", item(0, "M", "medium", "none", "forearm", "ready_sketch")));
 
         assertThat(deleteQuote(id).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(jdbc.queryForObject("select deleted_at is not null from quote where id = ?", Boolean.class, id))
@@ -467,7 +468,7 @@ class QuoteIT {
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
         ResponseEntity<Map<String, Object>> put = rest.exchange("/quotes/" + id, HttpMethod.PUT,
                 new HttpEntity<>(quote(UUID.randomUUID(), "x", item(0, "M", "medium", "none", "forearm",
-                        "artist_sketch")), headers(null)), JSON_OBJECT);
+                        "ready_sketch")), headers(null)), JSON_OBJECT);
         assertThat(put.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(rest.exchange("/quotes/" + id, HttpMethod.DELETE, anonymous, Object.class).getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
