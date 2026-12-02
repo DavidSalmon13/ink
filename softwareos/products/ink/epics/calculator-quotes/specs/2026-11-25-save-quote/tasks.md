@@ -8,7 +8,7 @@
 ## Schema & pricing  (PR 1)
 
 - [x] T1 `apps/api/src/main/resources/db/migration/V7__quote.sql`: `design_source` enum → `ready_sketch|custom_adaptation|original_design`, `detail_level` enum → 4-level `minimal|medium|detailed|complex` (per data-model.md / AC2), **drop `design_hours`** (setup mode — edit V7 in place, reset dev DB); deleted the now-moot `V8__quote_item_hours_double.sql` (its only job was fixing the removed column's type) (AC2) — reopened 2026-12-02
-- [~] T2 Failing Java pricing tests `app/ink/api/pricing/PricingVectorsTest.java` reading the **regenerated** shared `fixtures/pricing-vectors.json` — `roundUpTo5[]`, `estimateFromProduct[]`, every `cases[]` entry under the additive model (testing skill, TDD) (AC1) — reopened 2026-12-02
+- [x] T2 Failing Java pricing tests `app/ink/api/pricing/PricingVectorsTest.java` reading the **regenerated** shared `fixtures/pricing-vectors.json` — `roundUpTo5[]`, new `roundUpTo50[]`, `estimateFromProduct[]`, every `cases[]` entry under the additive model (testing skill, TDD) (AC1) — reopened 2026-12-02
 - [~] T3 `app.ink.api.pricing`: additive `Estimate` (sum of offsets), flat per-source `designFee`, new `RoundUpTo50` (final step after discount), keep `applyDiscount` round-half-up; drop `designHours`, 4-level `Detail`, new `DesignSource` — make T2 pass (AC1) — reopened 2026-12-02
 
 ## Quotes API  (PR 2)
