@@ -39,12 +39,11 @@ function quote(over: Partial<Quote> = {}): Quote {
         position: 0,
         description: 'דרקון',
         size: 'L',
-        detailLevel: 'high',
+        detailLevel: 'complex',
         shading: 'full',
         bodyPlacement: 'arm', // the raw placement id — not the resolved tier
-        designSource: 'custom_design',
+        designSource: 'original_design',
         sketchId: null,
-        designHours: 2.5,
         estimatedMinutes: 150,
         estimatedMinutesOverride: null,
       },
@@ -53,12 +52,11 @@ function quote(over: Partial<Quote> = {}): Quote {
         position: 1,
         description: 'ורד',
         size: 'M',
-        detailLevel: 'simple',
+        detailLevel: 'minimal',
         shading: 'none',
         bodyPlacement: 'forearm',
-        designSource: 'artist_sketch',
+        designSource: 'ready_sketch',
         sketchId: null,
-        designHours: null,
         estimatedMinutes: 60,
         estimatedMinutesOverride: 90, // Aya's manual minutes
       },
@@ -68,7 +66,7 @@ function quote(over: Partial<Quote> = {}): Quote {
 }
 
 describe('fromQuote — hydrate the calculator from a saved quote (client-quotes AC3)', () => {
-  it('reconstructs each item (size/detail/shading/placement/source/hours/override), ids preserved', () => {
+  it('reconstructs each item (size/detail/shading/placement/source/override), ids preserved', () => {
     const state = fromQuote(quote());
 
     expect(state.items).toHaveLength(2);
@@ -76,22 +74,20 @@ describe('fromQuote — hydrate the calculator from a saved quote (client-quotes
       id: 'item-a',
       description: 'דרקון',
       size: 'L',
-      detail: 'high',
+      detail: 'complex',
       shading: 'full',
       placement: 'arm',
-      designSource: 'custom_design',
-      designHours: '2.5',
+      designSource: 'original_design',
       minutesOverride: null,
     });
     expect(state.items[1]).toMatchObject({
       id: 'item-b',
       description: 'ורד',
       size: 'M',
-      detail: 'simple',
+      detail: 'minimal',
       shading: 'none',
       placement: 'forearm',
-      designSource: 'artist_sketch',
-      designHours: '',
+      designSource: 'ready_sketch',
       minutesOverride: '90',
     });
   });
@@ -139,18 +135,16 @@ describe('fromQuote — hydrate the calculator from a saved quote (client-quotes
       id: 'item-a',
       position: 0,
       size: 'L',
-      detailLevel: 'high',
+      detailLevel: 'complex',
       shading: 'full',
       bodyPlacement: 'arm',
-      designSource: 'custom_design',
-      designHours: 2.5,
+      designSource: 'original_design',
       estimatedMinutesOverride: null,
     });
     expect(input.items[1]).toMatchObject({
       id: 'item-b',
       position: 1,
-      designSource: 'artist_sketch',
-      designHours: null,
+      designSource: 'ready_sketch',
       estimatedMinutesOverride: 90,
     });
   });
