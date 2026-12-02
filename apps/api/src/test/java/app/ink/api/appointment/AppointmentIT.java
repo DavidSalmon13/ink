@@ -143,7 +143,7 @@ class AppointmentIT {
         item.put("detailLevel", "medium");
         item.put("shading", "none");
         item.put("bodyPlacement", "forearm");
-        item.put("designSource", "artist_sketch");
+        item.put("designSource", "ready_sketch");
         Map<String, Object> body = new HashMap<>();
         body.put("clientId", clientId.toString());
         body.put("title", "הצעה");

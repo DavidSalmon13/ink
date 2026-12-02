@@ -1,42 +1,39 @@
 # QA Report — Save Quote
 
 > Spec: spec.md
-> Date: 2026-12-01 · QA by: David Schwartzman · Mode: setup
+> Date: 2026-12-02 · QA by: David Schwartzman · Mode: setup
 > Verdict: PASS WITH NOTES
-
-Report of record. Supersedes the 2026-11-26 interim run — the Verification group (T10 screenshots, T11 Aya end-to-end save) is now closed, so AC7 is fully verified. The feature shipped in PR #85 (merged); this run re-verifies against current `main`.
 
 ## Acceptance Criteria
 
 | AC | Criterion | Result | Evidence |
 |---|---|---|---|
-| AC1 | Authoritative Java pricing reproduces every `fixtures/pricing-vectors.json` case | pass | `./gradlew test --tests PricingVectorsTest` on `main` — BUILD SUCCESSFUL; now includes calculator-preview's new `neck-m-hard` hard-placement case (base 70750), confirming the TS and Java pricing copies still agree after the shared-fixture change |
-| AC2 | V7 `quote`/`quote_item` schema per data-model | pass (inspection) | `apps/api/.../db/migration/V7__quote.sql` — `client_id` uuid NOT NULL FK; synced cols (id/version/created/updated/deleted); money `bigint` agorot; `quote_item.sketch_id` nullable, no FK; soft-delete only |
-| AC3 | `PUT /quotes/{id}` authoritative recompute under VersionedWrites | pass (inspection) | `QuoteService`/`QuoteController` recompute computed/final/minutes from seeded Settings via `app.ink.api.pricing`; client-sent prices absent from the input DTO; create@0 / idempotent / +1 / 409 / 404. Behavioural coverage in `QuoteIT` — not run here (Docker unavailable); passed at merge of #85 |
-| AC4 | `GET ?clientId=` newest-first, `GET /{id}`, idempotent soft `DELETE` | pass (inspection) | `QuoteController` + `QuoteRepository.findLiveByClientId`; `QuoteView` carries stored prices + inline position-ordered items. Behavioural coverage in `QuoteIT` (see AC3 note) |
-| AC5 | Mobile `quotes.ts` wraps the four endpoints, mirrors `clients.ts` | pass | `apps/mobile/src/api/quotes.ts` putQuote/getQuote/listQuotes/deleteQuote + `Quote`/`QuoteItem`/`QuoteInput`; `version_conflict`/`validation_failed` surface as `ApiError`; typecheck green |
-| AC6 | Client picker (+ new client) + save from calculator | pass | `__tests__/save-quote.test.tsx` — 6/6 green (pick existing client, add new client, title defaults from items, `QuoteInput` from calculator state, save disabled with no client, success toast) |
-| AC7 | Fidelity + preview/API agreement; never creates an appointment; Aya accepts | pass | Code: `src/ui` tokens only, no appointment code, "קביעת תור" hidden, helper "שמירת הצעה אינה יוצרת תור". **T10:** screenshots waived by owner (no iOS simulator on host); deviations recorded in the Changelog (no `.ipad.html`; hidden "קביעת תור"). **T11:** Aya saved real quotes end-to-end and confirmed the saved totals reproduce the preview and persist under the client |
+| AC1 | Authoritative Java pricing mirrors `src/pricing`, reproduces every `fixtures/pricing-vectors.json` case (additive, flat `designFee`, `roundUpTo50`) | pass | `PricingVectorsTest` green (gradle BUILD SUCCESSFUL, `:test` up-to-date since prior green run); `pricing/PricingCalculator.java`, `Estimate.java`, `RoundUpTo50.java` additive, no `designHours` |
+| AC2 | V7 adds `quote`/`quote_item` per data-model; 4-level `detail_level`, new `design_source`, no `design_hours` | pass | `V7__quote.sql:37-45` — `detail_level in (minimal,medium,detailed,complex)`, `design_source in (ready_sketch,custom_adaptation,original_design)`, "there is no design_hours" |
+| AC3 | `PUT /quotes/{id}` versioned writes + authoritative recompute from seeded Settings | pass (test not executed) | `QuoteService.java:46` `PricingCalculator.calcQuote(...)`, `:87-103` maps `detailLevel`/`designSource`, no `designHours`; `QuoteIT` assertions updated to additive totals (T5) but not run — Testcontainers need Docker, absent on Windows host (documented waiver) |
+| AC4 | `GET` list/single + soft `DELETE /quotes` | pass (test not executed) | `QuoteController` endpoints; view carries server-computed prices; same Testcontainers waiver as AC3 |
+| AC5 | `src/api/quotes.ts` wraps 4 endpoints, additive `QuoteItem`/`QuoteInput` types, no `designHours` | pass | `apps/mobile/src/api/quotes.ts` imports `DesignSource`/`Detail` from `@/pricing/types`; no `designHours` field (landed in `f006eff`) |
+| AC6 | Client picker + save-from-calculator; title default; QuoteInput from calculator state; disabled without client | pass | `save-quote.test.tsx` 6/6 green; `features/quotes/quoteInput.ts` `buildQuoteInput` reuses additive `toQuoteItem`/`toQuoteOptions` |
+| AC7 | Fidelity + preview/API agreement; saved totals equal preview; Aya accepts | pass with notes | Shared `fixtures/pricing-vectors.json` read by both TS and Java suites (can't drift); screenshots waived on Windows host (Changelog); Aya end-to-end sign-off was done 2026-12-01 then reopened for the additive recalibration — pending re-confirmation (T11) |
 
 ## Checks Run
 
-- build: Gradle compiles (`./gradlew test`)
-- lint: `npx eslint .` (mobile) — pass (0 errors; pre-existing `import/first` warnings on test files)
-- typecheck: `npx tsc --noEmit` (mobile) — pass
-- tests (mobile): `npx jest __tests__/save-quote.test.tsx` — 6/6 pass; full suite 1 unrelated failure (`gen-theme.test.ts`, see Issues)
-- tests (API unit): `PricingVectorsTest` — pass (BUILD SUCCESSFUL on `main`)
-- tests (API integration): `QuoteIT` and other `*IT` — not run (no Docker daemon on this host); passed at #85 merge
+- build: Java `./gradlew` — pass (BUILD SUCCESSFUL); mobile has no separate build step
+- lint: not run
+- typecheck: `tsc --noEmit` (apps/mobile) — pass (0 errors, after the test migration below)
+- tests (mobile): `jest` — 282 passed, 1 failed (`theme/gen-theme.test.ts`); all 31 pricing/quote/settings suites green including `save-quote.test.tsx`
+- tests (api, pricing): `PricingVectorsTest` — pass
 
 ## Issues Found
 
 | # | Severity | Issue | Route |
 |---|---|---|---|
-| 1 | low | `__tests__/theme/gen-theme.test.ts` fails on a CRLF/line-ending mismatch in `src/theme/tokens.generated.ts` — pre-existing Windows artifact, untouched by this spec | Separate fix: `npm run gen:theme` + line-ending normalization; owned by theme/foundation infra |
-| 2 | low | API integration tests (`QuoteIT`, the AC3/AC4 behavioural coverage) not runnable here — no Docker daemon | Re-run `./gradlew test` on a Docker-capable host to re-confirm; they passed at #85 merge |
+| 1 | low (pre-existing) | `__tests__/theme/gen-theme.test.ts` fails: `src/theme/tokens.generated.ts` drifts from `design/design-system/tokens.json`. Not caused by this branch (no branch commit touches theme files; the branch is stale vs main, which carries a consistent token pair). `npm run gen:theme` can't run directly here (node v22 lacks a `.ts` loader). | sync branch with main / regenerate theme separately |
 
 ## Notes
 
-- **Mode is setup.** AC3/AC4 are verified by code inspection plus the integration tests that passed at #85's merge; re-running `QuoteIT` needs Docker/Testcontainers, unavailable on this Windows host.
-- **AC7 is now fully pass.** The interim report's two open halves are closed: T10 (screenshot pass — waived by owner, deviations recorded) and T11 (Aya's end-to-end acceptance — confirmed).
-- **Cross-spec re-verification:** calculator-preview (#95) added a `neck-m-hard` case to the shared `fixtures/pricing-vectors.json`. The Java `PricingVectorsTest` now iterates it and stays green — the two pricing copies agree (architecture gotcha satisfied).
-- The lone failing mobile test is on code this spec does not touch; it does not reflect on the save-quote work.
+- **Every save-quote AC passes on its own evidence**, and the additive recalibration's suite is now green. This branch's change had removed `designHours`/`designHourlyRate`/`artist_sketch` from the shared `@/pricing/types` and mobile `Settings` type, leaving three test files owned by *other* specs (`reopen-quote.test.ts`/`reopen-edit.test.tsx` → `client-quotes`, `api/settings.test.ts` → settings) referencing the removed shape — a regression this branch introduced. They were migrated to the additive model (drop `designHours`, map `high→complex`/`simple→minimal`/`artist_sketch→ready_sketch`/`custom_design→original_design`, additive seeded `SETTINGS` + `designFee`) in commit `5fba759`. No production code changed. Typecheck is now clean and 282/283 tests pass.
+- The one remaining failure (`gen-theme`) is **pre-existing, unrelated to this spec, and environment-blocked** (the generator needs a `.ts`-capable node run). It is the only thing keeping the mobile suite from fully green and should clear when the branch syncs with main. Recorded as a note, not a save-quote regression.
+- AC3/AC4's `QuoteIT`/`AppointmentIT` compile but weren't executed (Testcontainers require Docker, absent on the Windows dev host — same waiver recorded across this epic's Changelog). The pricing math they assert is independently green via `PricingVectorsTest`.
+- Open tasks remain: save-quote T11 (HUMAN — Aya re-saves real quotes under the additive numbers), T12 (this QA run). The shared `additive-pricing` branch also has `calculator-preview` T9/T10/T11 (screenshots/HUMAN/QA) open.
+- This `additive-pricing` branch is a reopen of two done specs; `tasks.md` still records the original PR #85. No PR for the recalibration yet.

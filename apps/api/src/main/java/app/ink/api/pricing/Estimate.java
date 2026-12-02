@@ -22,18 +22,25 @@ public final class Estimate {
 	private Estimate() {
 	}
 
-	/** estimatedMinutes = roundUpTo5( max(15, product) ) from the size×detail×shading×placement product. */
-	public static int estimateMinutesFromProduct(double product) {
-		return RoundUpTo5.roundUpTo5(Math.max(MIN_ITEM_MINUTES, product));
+	/**
+	 * estimatedMinutes = roundUpTo5( max(15, rawMinutes) ). The additive sum is already a multiple of 5 and above
+	 * the floor, so these guards are no-ops for the computed estimate; they keep overrides and any future non-5
+	 * table values safe.
+	 */
+	public static int estimateMinutesFromProduct(int rawMinutes) {
+		return RoundUpTo5.roundUpTo5(Math.max(MIN_ITEM_MINUTES, rawMinutes));
 	}
 
-	/** estimatedMinutes = roundUpTo5( max(15, sizeBase × detail × shading × placement) ), reading the tables. */
+	/**
+	 * estimatedMinutes = roundUpTo5( max(15, sizeBase + detail + shading + placement) ), reading the tables.
+	 * Size, detail, shading and placement each ADD minutes; design-source affects price only (see the calculator).
+	 */
 	public static int estimateItemMinutes(QuoteInput.Item item, PricingSettings.EstimateTables tables) {
-		double product = tables.sizeBaseMinutes().get(item.size())
-				* tables.detail().get(item.detail())
-				* tables.shading().get(item.shading())
-				* tables.placement().get(item.placement());
-		return estimateMinutesFromProduct(product);
+		int rawMinutes = tables.sizeBaseMinutes().get(item.size())
+				+ tables.detail().get(item.detail())
+				+ tables.shading().get(item.shading())
+				+ tables.placement().get(item.placement());
+		return estimateMinutesFromProduct(rawMinutes);
 	}
 
 	/** Maps a body-placement id to its time-estimate tier; unknown ids fall back to the fastest tier. */

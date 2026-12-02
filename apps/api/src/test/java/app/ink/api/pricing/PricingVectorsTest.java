@@ -55,9 +55,17 @@ class PricingVectorsTest {
 	}
 
 	@Test
+	void roundUpTo50() {
+		for (JsonNode v : root.get("roundUpTo50")) {
+			assertEquals(v.get("expected").asLong(), RoundUpTo50.roundUpTo50(v.get("input").asLong()),
+					v.path("note").asText());
+		}
+	}
+
+	@Test
 	void estimateFromProduct() {
 		for (JsonNode v : root.get("estimateFromProduct")) {
-			assertEquals(v.get("expected").asInt(), Estimate.estimateMinutesFromProduct(v.get("product").asDouble()),
+			assertEquals(v.get("expected").asInt(), Estimate.estimateMinutesFromProduct(v.get("product").asInt()),
 					v.path("note").asText());
 		}
 	}
@@ -88,10 +96,9 @@ class PricingVectorsTest {
 				s.get("minimumPriceAgorot").asLong(),
 				s.get("minimumMinutes").asInt(),
 				s.get("hourlyRateAgorot").asLong(),
-				s.get("designHourlyRateAgorot").asLong(),
 				s.get("extraNeedleCostAgorot").asLong(),
-				new PricingSettings.EstimateTables(intMap(t.get("sizeBaseMinutes")), doubleMap(t.get("detail")),
-						doubleMap(t.get("shading")), doubleMap(t.get("placement"))));
+				new PricingSettings.EstimateTables(intMap(t.get("sizeBaseMinutes")), intMap(t.get("detail")),
+						intMap(t.get("shading")), intMap(t.get("placement")), longMap(t.get("designFee"))));
 	}
 
 	private static List<QuoteInput.Item> parseItems(JsonNode arr) {
@@ -104,7 +111,6 @@ class PricingVectorsTest {
 					it.get("shading").asText(),
 					it.get("placement").asText(),
 					it.get("designSource").asText(),
-					it.hasNonNull("designHours") ? it.get("designHours").asDouble() : null,
 					it.hasNonNull("estimatedMinutesOverride") ? it.get("estimatedMinutesOverride").asInt() : null));
 		}
 		return items;
@@ -132,9 +138,9 @@ class PricingVectorsTest {
 		return m;
 	}
 
-	private static Map<String, Double> doubleMap(JsonNode n) {
-		Map<String, Double> m = new LinkedHashMap<>();
-		n.fields().forEachRemaining(e -> m.put(e.getKey(), e.getValue().asDouble()));
+	private static Map<String, Long> longMap(JsonNode n) {
+		Map<String, Long> m = new LinkedHashMap<>();
+		n.fields().forEachRemaining(e -> m.put(e.getKey(), e.getValue().asLong()));
 		return m;
 	}
 }

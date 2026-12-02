@@ -13,6 +13,7 @@ import {
   estimateMinutesFromProduct,
   nearestCalibration,
   roundUpTo5,
+  roundUpTo50,
   type QuoteItemInput,
   type QuoteOptionsInput,
 } from '@/pricing';
@@ -24,6 +25,12 @@ const settings = vectors.settings as unknown as Settings;
 describe('roundUpTo5 (AC1)', () => {
   it.each(vectors.roundUpTo5)('$input → $expected ($note)', ({ input, expected }) => {
     expect(roundUpTo5(input)).toBe(expected);
+  });
+});
+
+describe('roundUpTo50 — recommended price to the next 50 ₪ (AC1)', () => {
+  it.each(vectors.roundUpTo50)('$input → $expected ($note)', ({ input, expected }) => {
+    expect(roundUpTo50(input)).toBe(expected);
   });
 });
 

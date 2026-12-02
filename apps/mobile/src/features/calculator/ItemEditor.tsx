@@ -23,19 +23,21 @@ const SIZES: readonly Segment<Size>[] = [
   { value: 'XL', label: 'XL', sublabel: '20+' },
 ];
 const DETAILS: readonly Segment<Detail>[] = [
-  { value: 'simple', label: 'פשוטה' },
-  { value: 'medium', label: 'בינונית' },
-  { value: 'high', label: 'גבוהה' },
+  { value: 'minimal', label: 'מינימליסטי' },
+  { value: 'medium', label: 'בינוני' },
+  { value: 'detailed', label: 'הרבה פרטים' },
+  { value: 'complex', label: 'מורכב מאוד' },
 ];
 const SHADINGS: readonly Segment<Shading>[] = [
   { value: 'none', label: 'ללא' },
   { value: 'light', label: 'עדינות' },
   { value: 'full', label: 'מלאות' },
 ];
-const DESIGN_SOURCES: readonly Segment<DesignSource>[] = [
-  { value: 'artist_sketch', label: 'סקיצה קיימת' },
-  { value: 'client_reference', label: 'רפרנס לקוח' },
-  { value: 'custom_design', label: 'עיצוב מותאם חדש' },
+/** Labels for the design-source tiers; the flat fee sublabel is read from Settings at render. */
+const DESIGN_SOURCE_LABELS: readonly { value: DesignSource; label: string }[] = [
+  { value: 'ready_sketch', label: 'סקיצה מוכנה' },
+  { value: 'custom_adaptation', label: 'התאמה אישית' },
+  { value: 'original_design', label: 'עיצוב מקורי' },
 ];
 
 /** A `.field` label above a control that isn't a Field (segmented controls, the placement chips). */
@@ -62,10 +64,10 @@ export interface ItemEditorProps {
 }
 
 /**
- * One tattoo card (Calculator.html `.item`): size / detail / shading / design-source segmented controls,
- * placement chips, the "שעות עיצוב" field (only for עיצוב מותאם חדש), and the "זמן משוער" field prefilled
- * with the live estimate — editable to set the override — with the "דומה:" hint beside it. Every control
- * recomputes the estimate live. Controlled: changes are reported via `onChange`.
+ * One tattoo card (Calculator.html `.item`): size / detail (4 levels) / shading / design-source segmented
+ * controls — the design-source tier shows its flat fee (₪) as a sublabel — placement chips, and the
+ * "זמן משוער" field prefilled with the live estimate — editable to set the override — with the "דומה:"
+ * hint beside it. Every control recomputes the estimate live. Controlled: changes are reported via `onChange`.
  */
 export function ItemEditor({ item, settings, index, onChange, onRemove }: ItemEditorProps) {
   const t = useTheme();
@@ -74,7 +76,11 @@ export function ItemEditor({ item, settings, index, onChange, onRemove }: ItemEd
   const estimate = estimateItemMinutes(toQuoteItem(item), settings.estimateTables);
   const hint = calibrationHint(estimate, settings.calibrationPoints);
   const minutesValue = item.minutesOverride ?? String(estimate);
-  const designRate = Math.round(settings.designHourlyRateAgorot / 100);
+  // The design-source tiers show their flat fee (₪) as a sublabel, read from the seeded tables.
+  const designSources: readonly Segment<DesignSource>[] = DESIGN_SOURCE_LABELS.map((s) => ({
+    ...s,
+    sublabel: `${Math.round((settings.estimateTables.designFee[s.value] ?? 0) / 100)} ₪`,
+  }));
   // A real manual override is in effect (an empty field reads as "use the estimate", so it doesn't count).
   const overridden = item.minutesOverride != null && item.minutesOverride.trim() !== '';
 
@@ -127,22 +133,11 @@ export function ItemEditor({ item, settings, index, onChange, onRemove }: ItemEd
       <Labeled label="מקור הסקיצה">
         <SegmentedControl
           accessibilityLabel="מקור הסקיצה"
-          segments={DESIGN_SOURCES}
+          segments={designSources}
           value={item.designSource}
           onChange={(designSource) => onChange({ designSource })}
         />
       </Labeled>
-
-      {item.designSource === 'custom_design' ? (
-        <Field
-          label="שעות עיצוב"
-          value={item.designHours}
-          onChangeText={(designHours) => onChange({ designHours })}
-          keyboardType="decimal-pad"
-          ltr
-          unit={`שעות × ${designRate} ₪`}
-        />
-      ) : null}
 
       <View style={{ flexDirection: 'row', gap: t.spacing.md, alignItems: 'flex-start' }}>
         <Field

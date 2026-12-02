@@ -4,10 +4,10 @@
  * shared vectors in `fixtures/pricing-vectors.json`. No React, no network: it takes a Settings value.
  */
 export type Size = 'XS' | 'S' | 'M' | 'L' | 'XL';
-export type Detail = 'simple' | 'medium' | 'high';
+export type Detail = 'minimal' | 'medium' | 'detailed' | 'complex';
 export type Shading = 'none' | 'light' | 'full';
 export type PlacementTier = 'easy' | 'medium' | 'hard';
-export type DesignSource = 'artist_sketch' | 'client_reference' | 'custom_design';
+export type DesignSource = 'ready_sketch' | 'custom_adaptation' | 'original_design';
 export type DiscountType = 'none' | 'percent' | 'amount';
 
 export interface QuoteItemInput {
@@ -17,9 +17,8 @@ export interface QuoteItemInput {
   shading: Shading;
   /** The resolved time-estimate tier (see `placementTierOf` for the body-placement → tier map). */
   placement: PlacementTier;
+  /** Adds a flat fee by tier (see `estimateTables.designFee`); never affects time. */
   designSource: DesignSource;
-  /** Hours of custom-design work; billed only when designSource === 'custom_design'. */
-  designHours?: number;
   /** Aya's manual minutes; replaces the estimate for this item when set. */
   estimatedMinutesOverride?: number | null;
 }

@@ -2,6 +2,7 @@ package app.ink.api.pricing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The authoritative visit pricing. The minimum/needle-opening fee is charged once per visit; every money line
@@ -38,19 +39,18 @@ public final class PricingCalculator {
 		long base = settings.minimumPriceAgorot()
 				+ Math.round((double) (extraMinutes * settings.hourlyRateAgorot()) / 60.0);
 
+		Map<String, Long> designFee = settings.estimateTables().designFee();
 		long design = 0;
 		for (QuoteInput.Item item : items) {
-			if ("custom_design".equals(item.designSource())) {
-				double hours = item.designHours() != null ? item.designHours() : 0.0;
-				design += Math.round(hours * settings.designHourlyRateAgorot());
-			}
+			design += designFee.getOrDefault(item.designSource(), 0L);
 		}
 
 		long extras = (long) input.options().extraNeedles() * settings.extraNeedleCostAgorot();
 		long subtotal = base + design + extras;
 
 		long discount = applyDiscount(subtotal, input.options());
-		long computed = Math.max(0, subtotal - discount);
+		long discounted = Math.max(0, subtotal - discount);
+		long computed = RoundUpTo50.roundUpTo50(discounted);
 		Long override = input.options().priceOverrideAgorot();
 		long finalPrice = override != null ? override : computed;
 

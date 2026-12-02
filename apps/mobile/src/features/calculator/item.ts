@@ -20,7 +20,6 @@ export interface ItemState {
   shading: Shading;
   placement: string;
   designSource: DesignSource;
-  designHours: string;
   minutesOverride: string | null;
 }
 
@@ -35,7 +34,7 @@ export const PLACEMENTS: readonly { id: string; label: string }[] = [
   { id: 'chest', label: 'חזה' },
   { id: 'wrist', label: 'שורש כף היד' },
   { id: 'ankle', label: 'קרסול' },
-  // Hard-tier locations (placementTierOf → 'hard', ×1.25): harder, slower placements Aya can now price.
+  // Hard-tier locations (placementTierOf → 'hard', +30 min): harder, slower placements Aya can now price.
   { id: 'ribs', label: 'צלעות' },
   { id: 'neck', label: 'צוואר' },
   { id: 'hands', label: 'כף יד' },
@@ -44,27 +43,21 @@ export const PLACEMENTS: readonly { id: string; label: string }[] = [
   { id: 'sternum', label: 'עצם החזה' },
 ];
 
-/** A fresh tattoo, defaulting to the mockup's first item (M · simple · none · forearm · existing sketch). */
+/** A fresh tattoo, defaulting to a simple base piece (M · minimal · none · forearm · ready sketch). */
 export function newItem(id: string): ItemState {
   return {
     id,
     description: '',
     size: 'M',
-    detail: 'simple',
+    detail: 'minimal',
     shading: 'none',
     placement: 'forearm',
-    designSource: 'artist_sketch',
-    designHours: '',
+    designSource: 'ready_sketch',
     minutesOverride: null,
   };
 }
 
-function toPositiveNumber(text: string): number {
-  const n = Number.parseFloat(text);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-}
-
-/** Converts the editor's item to the pricing module's input (tier resolved, text parsed to numbers). */
+/** Converts the editor's item to the pricing module's input (tier resolved, override text parsed). */
 export function toQuoteItem(item: ItemState): QuoteItemInput {
   const override = item.minutesOverride?.trim();
   const overrideMinutes = override ? Number.parseInt(override, 10) : Number.NaN;
@@ -75,7 +68,6 @@ export function toQuoteItem(item: ItemState): QuoteItemInput {
     shading: item.shading,
     placement: placementTierOf(item.placement),
     designSource: item.designSource,
-    designHours: item.designSource === 'custom_design' ? toPositiveNumber(item.designHours) : 0,
     estimatedMinutesOverride: Number.isFinite(overrideMinutes) ? overrideMinutes : null,
   };
 }
