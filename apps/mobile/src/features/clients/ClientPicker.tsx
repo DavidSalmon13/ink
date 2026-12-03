@@ -2,9 +2,11 @@ import { Fragment, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import type { Client } from '@/api/clients';
-import { ClientFormModal, useClients } from '@/features/clients';
 import { Text, useTheme } from '@/theme';
 import { Avatar, Button, EmptyState, IconButton, Row, Search } from '@/ui';
+
+import { ClientFormModal } from './ClientFormModal';
+import { useClients } from './useClients';
 
 /** Server search runs this long after typing stops, matching the Clients list. */
 const SEARCH_DEBOUNCE_MS = 250;

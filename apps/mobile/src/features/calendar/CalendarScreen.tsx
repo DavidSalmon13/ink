@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Appointment } from '@/api/appointments';
+import { AppointmentEditorProvider, useAppointmentEditor } from '@/features/appointments';
 import { Num, Text, useTheme } from '@/theme';
 import {
   Button,
@@ -138,6 +139,7 @@ interface AppointmentBlockProps {
  */
 function AppointmentBlock({ appointment, clientName, pxPerMinute }: AppointmentBlockProps) {
   const t = useTheme();
+  const { openEdit } = useAppointmentEditor();
   const cancelled = appointment.status === 'cancelled';
   const top = Math.max(0, minutesFromTimelineStart(appointment.startAt) * pxPerMinute);
   const height = Math.max(calendarMetrics.apptMinHeight, appointment.durationMinutes * pxPerMinute);
@@ -146,7 +148,7 @@ function AppointmentBlock({ appointment, clientName, pxPerMinute }: AppointmentB
   return (
     <Pressable
       accessibilityRole="button"
-      // Present but inert here; the editor wires the tap in a later spec (AC7).
+      onPress={() => openEdit(appointment)}
       style={{
         position: 'absolute',
         start: calendarMetrics.apptInsetStart,
@@ -363,6 +365,7 @@ interface CalendarViewProps {
 function DayView({ selectedDay, setSelectedDay, query, names, refreshing, onRefresh }: CalendarViewProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const { openCreate } = useAppointmentEditor();
   const days = weekDays(selectedDay);
   const { refetch } = query;
 
@@ -404,8 +407,7 @@ function DayView({ selectedDay, setSelectedDay, query, names, refreshing, onRefr
             {formatMonthYear(selectedDay.toISOString())}
           </Text>
         </View>
-        {/* Inert until appointment-editor wires the create flow (AC7). */}
-        <Button small icon="plus" label="תור חדש" />
+        <Button small icon="plus" label="תור חדש" onPress={() => openCreate(selectedDay)} />
       </View>
 
       {/* Rendered per the mockup; "שבוע" has no design yet, so changing the mode is inert (AC7). */}
@@ -468,6 +470,7 @@ interface WeekAppointmentBlockProps {
 /** One positioned appointment inside a week-grid column (`.wk .appt`): tighter than the day block, 4px inset, cancelled → "בוטל" (AC3). */
 function WeekAppointmentBlock({ appointment, clientName, pxPerMinute }: WeekAppointmentBlockProps) {
   const t = useTheme();
+  const { openEdit } = useAppointmentEditor();
   const cancelled = appointment.status === 'cancelled';
   const top = Math.max(0, minutesFromTimelineStart(appointment.startAt) * pxPerMinute);
   const height = Math.max(weekMetrics.apptMinHeight, appointment.durationMinutes * pxPerMinute);
@@ -476,7 +479,7 @@ function WeekAppointmentBlock({ appointment, clientName, pxPerMinute }: WeekAppo
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${clientName} ${formatIsraelTime(appointment.startAt)}`}
-      // Present but inert here; the editor wires the tap in a later spec (AC7).
+      onPress={() => openEdit(appointment)}
       style={{
         position: 'absolute',
         start: weekMetrics.apptInset,
@@ -797,6 +800,7 @@ function WeekView({ selectedDay, setSelectedDay, query, names, refreshing, onRef
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { refetch } = query;
+  const { openCreate } = useAppointmentEditor();
   const [monthCursor, setMonthCursor] = useState(selectedDay);
 
   const days = weekDays(selectedDay);
@@ -841,8 +845,13 @@ function WeekView({ selectedDay, setSelectedDay, query, names, refreshing, onRef
         <Text variant="title1" accessibilityRole="header">
           יומן
         </Text>
-        {/* Inert until appointment-editor wires the create flow (AC7). */}
-        <Button block icon="plus" label="תור חדש" style={{ marginTop: t.spacing.md }} />
+        <Button
+          block
+          icon="plus"
+          label="תור חדש"
+          onPress={() => openCreate(selectedDay)}
+          style={{ marginTop: t.spacing.md }}
+        />
 
         <View
           style={{
@@ -957,5 +966,7 @@ export function CalendarScreen() {
     onRefresh: () => void onRefresh(),
   };
 
-  return wide ? <WeekView {...shared} /> : <DayView {...shared} />;
+  return (
+    <AppointmentEditorProvider>{wide ? <WeekView {...shared} /> : <DayView {...shared} />}</AppointmentEditorProvider>
+  );
 }

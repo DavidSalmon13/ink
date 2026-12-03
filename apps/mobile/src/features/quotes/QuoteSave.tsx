@@ -3,10 +3,10 @@ import { View } from 'react-native';
 
 import type { Client } from '@/api/clients';
 import type { CalculatorState } from '@/features/calculator';
+import { ClientPicker } from '@/features/clients';
 import { Text, useTheme } from '@/theme';
 import { Button } from '@/ui';
 
-import { ClientPicker } from './ClientPicker';
 import { SaveQuoteSheet } from './SaveQuoteSheet';
 
 /**
