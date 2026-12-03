@@ -8,7 +8,7 @@
 
 - [x] T1 Save spec documentation (spec.md, tasks.md, standards.md, references.md) + update epic.md & specs.index.yml
 - [x] T2 Add `prefillFromQuote(quote)` pure mapper (apps/mobile/src/features/appointments/prefillFromQuote.ts)
-- [ ] T3 Build `QuotePickerField.tsx` — optional saved-quote picker over useClientQuotes, selection + prefill hint (apps/mobile/src/features/appointments/QuotePickerField.tsx)
+- [x] T3 Build `QuotePickerField.tsx` — optional saved-quote picker over useClientQuotes, selection + prefill hint (apps/mobile/src/features/appointments/QuotePickerField.tsx)
 
 ## Editor integration
 
