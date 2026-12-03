@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import React from 'react';
 
 import type { Appointment } from '@/api/appointments';
+import type { Client } from '@/api/clients';
 import type { Quote } from '@/api/quotes';
 
 import { AppointmentEditorModal, EDITOR_ERRORS } from './AppointmentEditorModal';
@@ -234,6 +235,33 @@ describe('AppointmentEditorModal — book from a saved quote (AC3, AC4)', () => 
           durationMinutes: 120,
         }),
       }),
+    );
+  });
+
+  it('opens pre-filled from the external entry point (prefillQuote + prefillClient) (AC6)', async () => {
+    mockMutateAsync.mockResolvedValue({} as Appointment);
+    const onClose = jest.fn();
+    const view = await render(
+      <AppointmentEditorModal
+        appt={null}
+        day={DAY}
+        prefillQuote={QUOTE}
+        prefillClient={{ id: 'client-stub', name: 'מאיה לוי', version: 1 } as unknown as Client}
+        onClose={onClose}
+      />,
+    );
+
+    // Client preselected and fields pre-filled from the quote, without touching the client search.
+    expect(view.getByText('מאיה לוי')).toBeTruthy();
+    expect(view.getByLabelText('תיאור קעקוע').props.value).toBe('ורד עם גבעול + דובדבנים');
+    expect(view.getByLabelText('משך').props.value).toBe('120');
+
+    await fireEvent.changeText(view.getByLabelText('תאריך'), '15.07.2026');
+    await fireEvent.changeText(view.getByLabelText('שעת התחלה'), '16:00');
+    await fireEvent.press(view.getByRole('button', { name: 'שמירת תור' }));
+
+    expect(mockMutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ input: expect.objectContaining({ quoteId: 'quote-77', clientId: 'client-stub' }) }),
     );
   });
 
