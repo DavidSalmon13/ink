@@ -3,6 +3,7 @@
 > Epic: calendar-appointments
 > Spec: 2026-12-03-book-from-quote
 > Branch: feat/calendar-appointments/book-from-quote
+> PR: https://github.com/DavidSalmon13/ink/pull/102
 
 ## Pre-fill core
 
