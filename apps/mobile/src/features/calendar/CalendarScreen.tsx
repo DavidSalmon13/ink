@@ -1,10 +1,12 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Appointment } from '@/api/appointments';
 import { AppointmentEditorProvider, useAppointmentEditor } from '@/features/appointments';
+import { useClient } from '@/features/clients';
+import { useQuote } from '@/features/quotes/useClientQuotes';
 import { Num, Text, useTheme } from '@/theme';
 import {
   Button,
@@ -929,7 +931,7 @@ function WeekView({ selectedDay, setSelectedDay, query, names, refreshing, onRef
  * pull-to-refresh and tab-focus refetch keep it fresh (AC5). Creating appointments and the un-mocked
  * toggle modes are inert here (AC7).
  */
-export function CalendarScreen() {
+export function CalendarScreen({ quoteId }: { quoteId?: string }) {
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_MIN_WIDTH;
   const [selectedDay, setSelectedDay] = useState(() => new Date());
@@ -967,6 +969,34 @@ export function CalendarScreen() {
   };
 
   return (
-    <AppointmentEditorProvider>{wide ? <WeekView {...shared} /> : <DayView {...shared} />}</AppointmentEditorProvider>
+    <AppointmentEditorProvider>
+      {quoteId ? <BookFromQuoteGate quoteId={quoteId} /> : null}
+      {wide ? <WeekView {...shared} /> : <DayView {...shared} />}
+    </AppointmentEditorProvider>
   );
+}
+
+/**
+ * The "קביעת תור" entry point (book-from-quote AC6): a `quoteId` route param (set by the client card's quote
+ * row) fetches the quote, then its client, and opens the editor pre-filled once. Split in two so `useClient`
+ * only runs with a real id (never fired before the quote — and its clientId — load). Renders nothing itself.
+ */
+function BookFromQuoteGate({ quoteId }: { quoteId: string }) {
+  const quote = useQuote(quoteId);
+  if (!quote.data) return null;
+  return <QuoteBookingOpener quote={quote.data} />;
+}
+
+function QuoteBookingOpener({ quote }: { quote: NonNullable<ReturnType<typeof useQuote>['data']> }) {
+  const { openCreate } = useAppointmentEditor();
+  const client = useClient(quote.clientId);
+  const opened = useRef(false);
+
+  useEffect(() => {
+    if (opened.current || !client.data) return;
+    opened.current = true;
+    openCreate(new Date(), { quote, client: client.data });
+  }, [client.data, quote, openCreate]);
+
+  return null;
 }

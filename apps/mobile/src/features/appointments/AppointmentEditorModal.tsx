@@ -1,16 +1,21 @@
 import * as Crypto from 'expo-crypto';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import type { Appointment, AppointmentInput } from '@/api/appointments';
 import { ApiError } from '@/api/client';
 import type { Client } from '@/api/clients';
+import type { Quote } from '@/api/quotes';
 import { ClientPicker } from '@/features/clients';
 import { composeIsraelStartAt, formatIsraelTime, israelDayKey } from '@/features/calendar/calendarDates';
+// Leaf import (not the '@/features/quotes' barrel) to avoid a cross-feature cycle, as in QuotePickerField.
+import { useQuote } from '@/features/quotes/useClientQuotes';
 import { useTheme } from '@/theme';
 import { Button, Field, Modal } from '@/ui';
 
 import { agorotToShekels, shekelsToAgorot } from './price';
+import { prefillFromQuote } from './prefillFromQuote';
+import { QuotePickerField } from './QuotePickerField';
 import { useSaveAppointment } from './useSaveAppointment';
 
 /** Inline Hebrew messages for the editor's own field validation (AC5, AC6); the keys double as the field map. */
@@ -77,33 +82,77 @@ function valuesOf(appt: Appointment | null, day: Date): Values {
   };
 }
 
+/** The create-mode fields, with a pre-filling quote (book-from-quote AC3) overriding description/duration/price. */
+function initialValues(appt: Appointment | null, day: Date, prefillQuote: Quote | null | undefined): Values {
+  const base = valuesOf(appt, day);
+  if (!prefillQuote) return base;
+  const pf = prefillFromQuote(prefillQuote);
+  return { ...base, description: pf.description, duration: pf.duration, price: pf.price };
+}
+
+/**
+ * Edit mode: resolve an already-linked quote by id so the picker shows it linked (book-from-quote AC5). Rendered
+ * only when there's a `quoteId` still to resolve, so no quotes query fires for a fresh or walk-in appointment.
+ */
+function LinkedQuoteLoader({ quoteId, onLoaded }: { quoteId: string; onLoaded: (quote: Quote) => void }) {
+  const quote = useQuote(quoteId);
+  useEffect(() => {
+    if (quote.data) onLoaded(quote.data);
+  }, [quote.data, onLoaded]);
+  return null;
+}
+
 export interface AppointmentEditorModalProps {
   /** The appointment being edited; null = creating a new one. */
   appt: Appointment | null;
   /** The calendar's selected day — the create-mode date default (AC2). */
   day: Date;
+  /** A saved quote to pre-fill a new appointment from (book-from-quote entry point, AC6); create mode only. */
+  prefillQuote?: Quote | null;
+  /** The quote's client, preselected alongside {@link prefillQuote} so the booking skips the client search. */
+  prefillClient?: Client | null;
   onClose: () => void;
 }
 
 /**
- * Create / edit an appointment (AC1) in the CalendarNewAppointment.html modal, minus the saved-quote row
- * (deferred to book-from-quote; recorded in the Changelog) and any status / cancel / delete / notes control
- * (cancel-postpone) (AC9). Mirrors `ClientFormModal`: all-local `useState`, one device UUID per open, the
- * edited appointment's `version` spread only when defined. Fields in mockup order: client (required), date +
+ * Create / edit an appointment (AC1) in the CalendarNewAppointment.html modal — including the optional
+ * saved-quote row (book-from-quote), minus any status / cancel / delete / notes control (cancel-postpone)
+ * (AC9). Mirrors `ClientFormModal`: all-local `useState`, one device UUID per open, the edited appointment's
+ * `version` spread only when defined. Fields in mockup order: client (required), saved quote (optional), date +
  * start time, duration + price, description. Submit wiring lives in `onSave` (AC5–AC8).
  */
-export function AppointmentEditorModal({ appt, day, onClose }: AppointmentEditorModalProps) {
+export function AppointmentEditorModal({ appt, day, prefillQuote, prefillClient, onClose }: AppointmentEditorModalProps) {
   const t = useTheme();
   const [id] = useState(() => appt?.id ?? Crypto.randomUUID());
   const [version, setVersion] = useState<number | undefined>(appt?.version);
-  const [client, setClient] = useState<Client | null>(null);
-  const [values, setValues] = useState<Values>(() => valuesOf(appt, day));
+  const [client, setClient] = useState<Client | null>(prefillClient ?? null);
+  const [values, setValues] = useState<Values>(() => initialValues(appt, day, prefillQuote));
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  // The linked quote (book-from-quote): the object drives the picker's summary; `quoteId` is what save sends.
+  // `quoteId` outlives the object so an edited appointment keeps its link even before the object resolves.
+  const [linkedQuote, setLinkedQuote] = useState<Quote | null>(prefillQuote ?? null);
+  const [quoteId, setQuoteId] = useState<string | null>(prefillQuote?.id ?? appt?.quoteId ?? null);
+  // True once Aya clears the link, so the edit-mode loader never re-resolves the quote she just removed.
+  const [cleared, setCleared] = useState(false);
   const save = useSaveAppointment();
 
   const set = (field: FieldName) => (text: string) => {
     setValues((v) => ({ ...v, [field]: text }));
     setErrors((e) => ({ ...e, [field]: undefined }));
+  };
+
+  // Picking a quote links it and pre-fills description/duration/price (still editable, AC3/AC4); clearing drops
+  // the link (quoteId → null) but keeps the entered fields (AC5).
+  const onPickQuote = (quote: Quote | null) => {
+    setLinkedQuote(quote);
+    setQuoteId(quote?.id ?? null);
+    if (quote === null) {
+      setCleared(true);
+      return;
+    }
+    const pf = prefillFromQuote(quote);
+    setValues((v) => ({ ...v, description: pf.description, duration: pf.duration, price: pf.price }));
+    setErrors((e) => ({ ...e, description: undefined, duration: undefined, price: undefined }));
   };
 
   // The required fields are filled in (presence gate for the save button, AC8); their validity is checked on
@@ -153,7 +202,7 @@ export function AppointmentEditorModal({ appt, day, onClose }: AppointmentEditor
 
     const input: AppointmentInput = {
       clientId: client.id,
-      quoteId: null,
+      quoteId,
       startAt,
       durationMinutes,
       agreedPriceAgorot,
@@ -172,6 +221,10 @@ export function AppointmentEditorModal({ appt, day, onClose }: AppointmentEditor
           const appointment = current as Appointment;
           setValues(valuesOf(appointment, day));
           setVersion(appointment.version);
+          // Re-sync the link to the server's record and let the loader re-resolve it for display.
+          setQuoteId(appointment.quoteId);
+          setLinkedQuote(null);
+          setCleared(false);
           setErrors({});
         }
         return;
@@ -205,6 +258,12 @@ export function AppointmentEditorModal({ appt, day, onClose }: AppointmentEditor
       ]}
     >
       <ClientPicker value={client} onChange={setClient} />
+
+      <QuotePickerField clientId={client?.id ?? null} value={linkedQuote} onChange={onPickQuote} />
+
+      {appt?.quoteId && !linkedQuote && !cleared ? (
+        <LinkedQuoteLoader quoteId={appt.quoteId} onLoaded={setLinkedQuote} />
+      ) : null}
 
       <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
         <Field style={{ flex: 1 }} label="תאריך" value={values.date} onChangeText={set('date')} error={errors.date} ltr />

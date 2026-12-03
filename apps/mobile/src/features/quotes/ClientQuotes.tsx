@@ -29,6 +29,11 @@ export function ClientQuotes({ clientId }: ClientQuotesProps) {
   const reopen = (quote: Quote) =>
     router.push({ pathname: '/(tabs)/calculator', params: { quoteId: quote.id } });
 
+  // Book an appointment from this quote: the calendar tab reads the quoteId and opens the editor pre-filled
+  // (book-from-quote AC6), mirroring the Calculator reopen above.
+  const book = (quote: Quote) =>
+    router.push({ pathname: '/(tabs)/calendar', params: { quoteId: quote.id } });
+
   const confirmDelete = async () => {
     if (!pending) return;
     try {
@@ -54,7 +59,7 @@ export function ClientQuotes({ clientId }: ClientQuotesProps) {
   return (
     <View style={{ gap: t.spacing.sm }}>
       {quotes.data.map((quote) => (
-        <QuoteRow key={quote.id} quote={quote} onReopen={reopen} onDelete={setPending} />
+        <QuoteRow key={quote.id} quote={quote} onReopen={reopen} onBook={book} onDelete={setPending} />
       ))}
       {pending ? (
         <Modal

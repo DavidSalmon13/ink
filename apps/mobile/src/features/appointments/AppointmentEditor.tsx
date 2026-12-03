@@ -1,15 +1,23 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { Appointment } from '@/api/appointments';
+import type { Client } from '@/api/clients';
+import type { Quote } from '@/api/quotes';
 
 import { AppointmentEditorModal } from './AppointmentEditorModal';
 
-/** What the editor is open on: a fresh appointment defaulted to `day` (AC2), or an existing `appt` (AC3). */
-type EditorTarget = { appt: Appointment | null; day: Date };
+/** A saved quote + its client to pre-fill a new appointment from (book-from-quote entry point, AC6). */
+export interface QuoteBooking {
+  quote: Quote;
+  client: Client;
+}
+
+/** What the editor is open on: a fresh appointment defaulted to `day` (AC2, optionally from a quote), or `appt` (AC3). */
+type EditorTarget = { appt: Appointment | null; day: Date; prefill?: QuoteBooking };
 
 interface AppointmentEditorValue {
-  /** Open the editor in create mode, defaulting the date to `day` (AC2). */
-  openCreate: (day: Date) => void;
+  /** Open the editor in create mode, defaulting the date to `day` (AC2); `prefill` books from a saved quote (AC6). */
+  openCreate: (day: Date, prefill?: QuoteBooking) => void;
   /** Open the editor in edit mode, prefilled from `appt` with its `version` (AC3). */
   openEdit: (appt: Appointment) => void;
 }
@@ -35,8 +43,8 @@ export function AppointmentEditorProvider({ children }: { children: ReactNode })
 
   const value = useMemo<AppointmentEditorValue>(
     () => ({
-      openCreate: (day) => {
-        setTarget({ appt: null, day });
+      openCreate: (day, prefill) => {
+        setTarget({ appt: null, day, prefill });
         setOpenCount((n) => n + 1);
       },
       openEdit: (appt) => {
@@ -55,6 +63,8 @@ export function AppointmentEditorProvider({ children }: { children: ReactNode })
           key={openCount}
           appt={target.appt}
           day={target.day}
+          prefillQuote={target.prefill?.quote ?? null}
+          prefillClient={target.prefill?.client ?? null}
           onClose={() => setTarget(null)}
         />
       ) : null}

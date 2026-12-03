@@ -22,10 +22,13 @@ jest.mock('@/auth/AuthProvider', () => {
   };
 });
 
-// Refetch-on-focus needs a navigator; the screen's own fetch is what these tests exercise.
+// Refetch-on-focus needs a navigator; the screen's own fetch is what these tests exercise. The tab also reads
+// a `quoteId` param and clears it on blur (book-from-quote) — stub both so the tab renders with no booking.
 jest.mock('expo-router', () => ({
   ...jest.requireActual<object>('expo-router'),
   useFocusEffect: () => {},
+  useLocalSearchParams: () => ({}),
+  useNavigation: () => ({ addListener: () => () => {}, setParams: () => {} }),
 }));
 
 import CalendarTab from '../app/(tabs)/calendar';
