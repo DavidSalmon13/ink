@@ -23,4 +23,4 @@
 ## Verification
 
 - [x] T8 Tests (testing skill, TDD first): prefillFromQuote unit; modal prefill + `quoteId` payload + editability; clear-link → null; two appointments share one quoteId (multi-session); external entry navigation + prefill
-- [ ] T9 Run QA against acceptance criteria (qa skill)
+- [x] T9 Run QA against acceptance criteria (qa skill) — PASS WITH NOTES (qa-report.md)
