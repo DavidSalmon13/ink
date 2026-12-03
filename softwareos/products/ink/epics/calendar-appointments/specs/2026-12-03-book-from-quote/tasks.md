@@ -13,7 +13,7 @@
 ## Editor integration
 
 - [x] T4 Wire the picker + prefill into `AppointmentEditorModal.tsx`: insert row in mockup order, editable prefill, set `quoteId` on the payload, support clearing the link
-- [ ] T5 Widen `AppointmentEditor.tsx` `openCreate` to accept an optional `{ quote, client }` prefill
+- [x] T5 Widen `AppointmentEditor.tsx` `openCreate` to accept an optional `{ quote, client }` prefill
 
 ## External entry point
 
