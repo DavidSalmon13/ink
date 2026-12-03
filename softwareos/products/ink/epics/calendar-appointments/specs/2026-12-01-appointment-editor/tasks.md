@@ -3,6 +3,7 @@
 > Epic: calendar-appointments
 > Spec: 2026-12-01-appointment-editor
 > Branch: feat/calendar-appointments/appointment-editor
+> PR: https://github.com/DavidSalmon13/ink/pull/101
 
 ## Tests first (TDD)
 
