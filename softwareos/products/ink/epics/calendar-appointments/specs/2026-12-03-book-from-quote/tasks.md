@@ -18,7 +18,7 @@
 ## External entry point
 
 - [x] T6 Add `quoteId` prop + prefill gate to `CalendarScreen.tsx` (useQuote + useClient → openCreate prefilled); read & clear the param in `app/(tabs)/calendar.tsx` (mirror calculator.tsx)
-- [ ] T7 Add a "קביעת תור" action to `QuoteRow.tsx` and wire it in `ClientQuotes.tsx` to navigate to /(tabs)/calendar with quoteId
+- [x] T7 Add a "קביעת תור" action to `QuoteRow.tsx` and wire it in `ClientQuotes.tsx` to navigate to /(tabs)/calendar with quoteId
 
 ## Verification
 
