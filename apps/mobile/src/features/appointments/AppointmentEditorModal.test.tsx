@@ -282,4 +282,37 @@ describe('AppointmentEditorModal — book from a saved quote (AC3, AC4)', () => 
       expect.objectContaining({ input: expect.objectContaining({ quoteId: null }) }),
     );
   });
+
+  it('books the same quote as several appointments — same quoteId, a fresh appointment id each open (AC7)', async () => {
+    mockMutateAsync.mockResolvedValue({} as Appointment);
+
+    // Books one quote from a fresh editor (an "open"); each open mints its own appointment id.
+    async function bookOnce() {
+      const view = await render(
+        <AppointmentEditorModal
+          appt={null}
+          day={DAY}
+          prefillQuote={QUOTE}
+          prefillClient={{ id: 'client-stub', name: 'מאיה לוי', version: 1 } as unknown as Client}
+          onClose={jest.fn()}
+        />,
+      );
+      await fireEvent.changeText(view.getByLabelText('תאריך'), '15.07.2026');
+      await fireEvent.changeText(view.getByLabelText('שעת התחלה'), '16:00');
+      await fireEvent.press(view.getByRole('button', { name: 'שמירת תור' }));
+    }
+
+    // Two independent opens from the one quote (mirrors booking it again from the client card).
+    await bookOnce();
+    await bookOnce();
+
+    expect(mockMutateAsync).toHaveBeenCalledTimes(2);
+    const [first, second] = mockMutateAsync.mock.calls.map(([arg]) => arg as { id: string; input: { quoteId: string } });
+    // Both appointments link the same quote; each is a distinct appointment (its own minted id).
+    expect(first.input.quoteId).toBe('quote-77');
+    expect(second.input.quoteId).toBe('quote-77');
+    expect(first.id).not.toBe(second.id);
+    // The quote object itself is never written — only its id travels on the payload.
+    expect(QUOTE.finalPriceAgorot).toBe(100000);
+  });
 });
