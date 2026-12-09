@@ -86,7 +86,7 @@ class QuoteService {
 		List<app.ink.api.pricing.QuoteInput.Item> items = in.items().stream()
 				.map(it -> new app.ink.api.pricing.QuoteInput.Item(it.description(), it.size(), it.detailLevel(),
 						it.shading(), Estimate.placementTierOf(it.bodyPlacement()), it.designSource(),
-						it.estimatedMinutesOverride()))
+						it.designMinutes(), it.estimatedMinutesOverride()))
 				.toList();
 		app.ink.api.pricing.QuoteInput.Options options = new app.ink.api.pricing.QuoteInput.Options(
 				in.extraNeedles(), in.discountType(), in.discountValue(), in.priceOverrideAgorot());
@@ -100,7 +100,7 @@ class QuoteService {
 			QuoteItemInput it = in.items().get(i);
 			int estimated = breakdown.itemsEstimatedMinutes().get(i);
 			items.add(new QuoteItem(it.id(), it.position(), it.description(), it.size(), it.detailLevel(),
-					it.shading(), it.bodyPlacement(), it.designSource(), it.sketchId(),
+					it.shading(), it.bodyPlacement(), it.designSource(), it.designMinutes(), it.sketchId(),
 					estimated, it.estimatedMinutesOverride()));
 		}
 		return items;
@@ -110,7 +110,7 @@ class QuoteService {
 		List<QuoteItemView> items = q.getItems().stream()
 				.map(it -> new QuoteItemView(it.getId(), it.getPosition(), it.getDescription(), it.getSize(),
 						it.getDetailLevel(), it.getShading(), it.getBodyPlacement(), it.getDesignSource(),
-						it.getSketchId(), it.getEstimatedMinutes(),
+						it.getDesignMinutes(), it.getSketchId(), it.getEstimatedMinutes(),
 						it.getEstimatedMinutesOverride()))
 				.toList();
 		return new QuoteView(q.getId(), q.getVersion(), q.getCreatedAt(), q.getUpdatedAt(), q.getClientId(),

@@ -17,8 +17,12 @@ export interface QuoteItemInput {
   shading: Shading;
   /** The resolved time-estimate tier (see `placementTierOf` for the body-placement → tier map). */
   placement: PlacementTier;
-  /** Adds a flat fee by tier (see `estimateTables.designFee`); never affects time. */
+  /** Adds a design fee; never affects time. Flat by tier for ready_sketch/original_design; for
+   * custom_adaptation the fee is `designMinutes × designHourlyRateAgorot / 60` instead (see `calc`). */
   designSource: DesignSource;
+  /** Design-work minutes for a `custom_adaptation` item, at `designHourlyRateAgorot`. Ignored for the
+   * other sources. Never affects the appointment duration — price only. */
+  designMinutes?: number | null;
   /** Aya's manual minutes; replaces the estimate for this item when set. */
   estimatedMinutesOverride?: number | null;
 }

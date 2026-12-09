@@ -3,7 +3,7 @@
 > Epic: calculator-quotes
 > Spec: 2026-11-25-calculator-preview
 > Branch: feat/calculator-quotes/additive-pricing
-> PR: https://github.com/DavidSalmon13/ink/pull/84 (merged — original) · https://github.com/DavidSalmon13/ink/pull/95 (Aya feedback) · https://github.com/DavidSalmon13/ink/pull/100 (additive recalibration, draft)
+> PR: https://github.com/DavidSalmon13/ink/pull/84 (merged — original) · https://github.com/DavidSalmon13/ink/pull/95 (Aya feedback) · https://github.com/DavidSalmon13/ink/pull/100 (additive recalibration, draft) · https://github.com/DavidSalmon13/ink/pull/103 (design-source pricing)
 
 ## Pricing  (PR 1)
 
@@ -32,3 +32,10 @@
 - [x] T14 `features/calculator/ItemEditor.tsx`: "חזרה לאומדן" affordance on the זמן משוער field, shown only when `minutesOverride` is set, dispatching `minutesOverride: null` (AC4)
 - [x] T15 `features/calculator/calculatorState.ts` + `CalculatorScreen.tsx`: a `reset` reducer action returning `initCalculatorState()`, invoked by a confirm-guarded "reset all" control; record the no-mockup deviation (AC8)
 - [x] T16 Component tests in `__tests__/calculator.test.tsx`: hard placement raises the price, "חזרה לאומדן" reverts an override to the estimate, "reset all" clears items + options back to defaults (AC4, AC8)
+
+## Change — design-source pricing  (2026-12-09)
+
+- [x] T17 `fixtures/pricing-vectors.json` + `src/pricing`: add `designHourlyRateAgorot` to the seed, reshape `designFee` (ready 0 / custom 0 / original 10000), `calc.ts` prices `custom_adaptation` by `designMinutes × designHourlyRateAgorot / 60` (flat otherwise), `types.ts` + `settings.ts` gain `designMinutes` / `designHourlyRateAgorot`; new vectors (90-min 300 ₪, zero, 20-min rounding, original flat 100 ₪) (AC1, AC2) — pricing unit tests green
+- [x] T18 `features/calculator/ItemEditor.tsx` + `item.ts`: relabel tiers (רפרנס מוכן / התאמה אישית 200 ₪/שעה / סקיצה מקורית שלי 100 ₪), show a "זמן עבודת עיצוב" minutes field with the live "תוספת למחיר הקעקוע" only for `custom_adaptation`; `item.ts` carries `designMinutes`; quotes round-trip (`quoteInput.ts`/`fromQuote.ts`/`quotes.ts`) (AC4) — 107 mobile tests green
+- [ ] T19 HUMAN: Aya confirms the new design-source labels and the time-based "התאמה אישית" pricing on a real quote (AC7)
+- [ ] T20 Re-run QA against the updated AC1/AC4 (qa skill) — the 2026-12-09 change marked the prior report stale

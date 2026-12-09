@@ -3,7 +3,7 @@
 > Epic: calculator-quotes
 > Spec: 2026-11-25-save-quote
 > Branch: feat/calculator-quotes/additive-pricing
-> PR: https://github.com/DavidSalmon13/ink/pull/85 · https://github.com/DavidSalmon13/ink/pull/100 (additive recalibration, draft)
+> PR: https://github.com/DavidSalmon13/ink/pull/85 · https://github.com/DavidSalmon13/ink/pull/100 (additive recalibration, draft) · https://github.com/DavidSalmon13/ink/pull/103 (design-source pricing)
 
 ## Schema & pricing  (PR 1)
 
@@ -31,3 +31,11 @@
 
 > `fixtures/pricing-vectors.json` (T2) is read and `CalculatorScreen.tsx` (T8) is additively edited, but both are
 > owned by `calculator-preview` — recorded in references.md, not claimed in `> Covers:`.
+
+## Change — design-source pricing  (2026-12-09)
+
+- [x] T13 `app.ink.api.pricing`: `PricingSettings` reads `designHourlyRateAgorot`; `PricingCalculator.designFee(item)` prices `custom_adaptation` by `designMinutes × designHourlyRateAgorot / 60` (flat otherwise); `QuoteInput.Item` gains `designMinutes` (AC1) — `PricingVectorsTest` green against the new shared vectors
+- [x] T14 Schema + persistence: `V7__quote.sql` adds `design_minutes` (nullable, edited in place — setup mode), `V3__settings.sql` `designFee` reseeded (custom 0 / original 10000); `QuoteItem` entity + `QuoteService` + `QuoteController` DTOs thread `designMinutes` through; `Settings.pricing()` passes `designHourlyRateAgorot` (AC2, AC3) — compiles; `QuoteIT` original-design price updated 200→100 ₪
+- [x] T15 `apps/mobile/src/api/quotes.ts` + `features/quotes`: `QuoteItem`/`QuoteItemInput` carry `designMinutes`; `buildQuoteInput`/`fromQuote` round-trip it (AC5, AC6) — `reopen-quote` test covers the custom_adaptation round-trip
+- [~] T16 HUMAN: Aya re-saves a התאמה אישית quote end-to-end and confirms the saved total reproduces the preview (AC7)
+- [ ] T17 Re-run QA against the updated AC1/AC2 (qa skill) — the 2026-12-09 change marked the prior report stale. `QuoteIT` needs Docker (same env waiver as before)

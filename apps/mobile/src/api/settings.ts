@@ -3,7 +3,9 @@ import type { ApiClient } from '@/api/client';
 /**
  * The time-estimate tables (all editable): minutes = roundUpTo5(max(15, sizeBase + detail + shading +
  * placement)) — `detail`, `shading` and `placement` are **added minutes**. `designFee` is a flat agorot
- * fee per design-source and affects price only, never time.
+ * fee per design-source and affects price only, never time — except `custom_adaptation`, whose fee is
+ * computed from the item's design-work minutes at `Settings.designHourlyRateAgorot` (so its `designFee`
+ * entry is unused/0).
  */
 export interface EstimateTables {
   sizeBaseMinutes: Record<string, number>;
@@ -27,6 +29,8 @@ export interface Settings {
   minimumPriceAgorot: number;
   minimumMinutes: number;
   hourlyRateAgorot: number;
+  /** The design-work rate in agorot/hour for `custom_adaptation` items (× designMinutes ÷ 60). */
+  designHourlyRateAgorot: number;
   needleOpeningCostAgorot: number;
   extraNeedleCostAgorot: number;
   estimateTables: EstimateTables;

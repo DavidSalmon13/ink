@@ -20,6 +20,8 @@ export interface ItemState {
   shading: Shading;
   placement: string;
   designSource: DesignSource;
+  /** Design-work minutes for a `custom_adaptation` item, as text while being typed; null otherwise. */
+  designMinutes: string | null;
   minutesOverride: string | null;
 }
 
@@ -53,6 +55,7 @@ export function newItem(id: string): ItemState {
     shading: 'none',
     placement: 'forearm',
     designSource: 'ready_sketch',
+    designMinutes: null,
     minutesOverride: null,
   };
 }
@@ -61,6 +64,8 @@ export function newItem(id: string): ItemState {
 export function toQuoteItem(item: ItemState): QuoteItemInput {
   const override = item.minutesOverride?.trim();
   const overrideMinutes = override ? Number.parseInt(override, 10) : Number.NaN;
+  const design = item.designMinutes?.trim();
+  const designMinutes = design ? Number.parseInt(design, 10) : Number.NaN;
   return {
     description: item.description,
     size: item.size,
@@ -68,6 +73,7 @@ export function toQuoteItem(item: ItemState): QuoteItemInput {
     shading: item.shading,
     placement: placementTierOf(item.placement),
     designSource: item.designSource,
+    designMinutes: Number.isFinite(designMinutes) ? designMinutes : null,
     estimatedMinutesOverride: Number.isFinite(overrideMinutes) ? overrideMinutes : null,
   };
 }

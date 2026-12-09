@@ -15,8 +15,13 @@ public record QuoteInput(List<Item> items, Options options) {
 			String detail,
 			String shading,
 			String placement,
-			/** Adds a flat fee by tier (see {@code estimateTables.designFee}); never affects time. */
+			/**
+			 * Adds a design fee; never affects time. Flat by tier (see {@code estimateTables.designFee}) for
+			 * ready_sketch/original_design; for custom_adaptation it is {@code designMinutes × designHourlyRateAgorot / 60}.
+			 */
 			String designSource,
+			/** Design-work minutes for a custom_adaptation item; ignored for the other sources. Nullable. */
+			Integer designMinutes,
 			/** Aya's manual minutes; replaces the estimate for this item when set. Nullable. */
 			Integer estimatedMinutesOverride) {
 	}

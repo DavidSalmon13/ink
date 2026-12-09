@@ -48,6 +48,7 @@ class QuoteController {
 			@NotNull @Pattern(regexp = "none|light|full") String shading,
 			@NotBlank String bodyPlacement,
 			@NotNull @Pattern(regexp = "ready_sketch|custom_adaptation|original_design") String designSource,
+			@PositiveOrZero Integer designMinutes,
 			UUID sketchId,
 			@PositiveOrZero Integer estimatedMinutesOverride) {
 	}
@@ -74,7 +75,7 @@ class QuoteController {
 	}
 
 	record QuoteItemView(UUID id, int position, String description, String size, String detailLevel,
-			String shading, String bodyPlacement, String designSource, UUID sketchId,
+			String shading, String bodyPlacement, String designSource, Integer designMinutes, UUID sketchId,
 			int estimatedMinutes, Integer estimatedMinutesOverride) {
 	}
 

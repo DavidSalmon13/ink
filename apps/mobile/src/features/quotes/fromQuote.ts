@@ -58,6 +58,7 @@ function itemFromQuote(item: QuoteItem): ItemState {
     shading: item.shading,
     placement: item.bodyPlacement,
     designSource: item.designSource,
+    designMinutes: item.designMinutes !== null ? String(item.designMinutes) : null,
     minutesOverride:
       item.estimatedMinutesOverride !== null ? String(item.estimatedMinutesOverride) : null,
   };

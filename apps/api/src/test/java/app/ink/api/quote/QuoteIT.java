@@ -31,8 +31,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * authoritative recompute from the seeded {@code Settings} row (client-sent prices ignored), {@code GET}
  * list-by-client / by-id, and the idempotent soft {@code DELETE}. The expected prices below are computed from
  * the V3 seed (min 350 ₪ / 30 min, 330 ₪/h, extra needle 50 ₪) under the additive estimate (size + detail +
- * shading + placement minutes) with the flat per-source design fee (ready 0 / adaptation 100 ₪ / original 200 ₪)
- * and the 50 ₪ round-up, so they are the same numbers the mobile preview shows for the same input (AC7). Tests
+ * shading + placement minutes) with the design fee (ready 0 / original 100 ₪ flat; adaptation = design minutes ×
+ * 200 ₪/h) and the 50 ₪ round-up, so they are the same numbers the mobile preview shows for the same input (AC7).
+ * Tests
  * share one database, so each creates its own client and quotes with fresh UUIDs and asserts on those ids only.
  */
 @SpringBootTest(
@@ -229,8 +230,8 @@ class QuoteIT {
     @Test
     void designFeeExtraNeedlesAndDiscountAllFoldIntoTheComputedPrice() {
         UUID client = createClient("תמר אדלר");
-        // M/medium/none/forearm original_design (flat 200 ₪): base 70750 + design 20000 + 2 needles 10000 = 100750,
-        // then 10% off → 100750 − round(10075) = 90675 → round up to 50 ₪ = 95000.
+        // M/medium/none/forearm original_design (flat 100 ₪): base 70750 + design 10000 + 2 needles 10000 = 90750,
+        // then 10% off → 90750 − round(9075) = 81675 → round up to 50 ₪ = 85000.
         Map<String, Object> item = item(0, "M", "medium", "none", "forearm", "original_design");
         Map<String, Object> body = quote(client, "חצי שרוול", item);
         body.put("extraNeedles", 2);
@@ -239,8 +240,8 @@ class QuoteIT {
 
         Map<String, Object> q = putQuote(UUID.randomUUID(), body).getBody();
 
-        assertThat(money(q, "computedPriceAgorot")).isEqualTo(95000);
-        assertThat(money(q, "finalPriceAgorot")).isEqualTo(95000);
+        assertThat(money(q, "computedPriceAgorot")).isEqualTo(85000);
+        assertThat(money(q, "finalPriceAgorot")).isEqualTo(85000);
     }
 
     @Test

@@ -3,6 +3,7 @@
 > Spec: spec.md
 > Date: 2026-12-02 · QA by: David Schwartzman · Mode: setup
 > Verdict: PASS WITH NOTES
+> Stale: spec changed 2026-12-09 (Acceptance Criteria AC1/AC2 — design-source pricing: time-based custom_adaptation, flat 100 ₪ original, `design_minutes` column) — rerun the qa skill
 
 ## Acceptance Criteria
 

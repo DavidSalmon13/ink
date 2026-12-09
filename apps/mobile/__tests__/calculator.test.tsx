@@ -43,6 +43,7 @@ const SETTINGS: Settings = {
   minimumPriceAgorot: 35000,
   minimumMinutes: 30,
   hourlyRateAgorot: 33000,
+  designHourlyRateAgorot: 20000,
   needleOpeningCostAgorot: 7000,
   extraNeedleCostAgorot: 5000,
   estimateTables: {
@@ -50,7 +51,7 @@ const SETTINGS: Settings = {
     detail: { minimal: 0, medium: 20, detailed: 45, complex: 75 },
     shading: { none: 0, light: 15, full: 40 },
     placement: { easy: 0, medium: 15, hard: 30 },
-    designFee: { ready_sketch: 0, custom_adaptation: 10000, original_design: 20000 },
+    designFee: { ready_sketch: 0, custom_adaptation: 0, original_design: 10000 },
   },
   calibrationPoints: [
     { label: 'arm', minutes: 180 },

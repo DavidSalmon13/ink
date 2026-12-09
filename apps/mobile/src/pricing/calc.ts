@@ -10,6 +10,19 @@ function itemMinutes(item: QuoteItemInput, estimated: number): number {
 }
 
 /**
+ * The design fee for one item, in agorot. `custom_adaptation` (התאמה אישית) is billed by the design-work
+ * time Aya entered — `round(designMinutes × designHourlyRateAgorot / 60)`, i.e. 200 ₪/hour with the seed;
+ * every other source adds the flat `designFee[source]`. Never affects time (price only).
+ */
+function itemDesignFee(item: QuoteItemInput, settings: Settings): number {
+  if (item.designSource === 'custom_adaptation') {
+    const minutes = Math.max(0, item.designMinutes ?? 0);
+    return Math.round((minutes * settings.designHourlyRateAgorot) / 60);
+  }
+  return settings.estimateTables.designFee[item.designSource] ?? 0;
+}
+
+/**
  * Agorot the discount subtracts: `round(subtotal × value/100)` for percent, `min(subtotal, value)`
  * for amount — never more than the subtotal, so the computed price never goes below 0.
  */
@@ -26,7 +39,8 @@ export function applyDiscount(subtotal: number, options: QuoteOptionsInput): num
 
 /**
  * Prices a visit from the seeded Settings. The minimum/needle-opening fee is charged once per visit
- * (`minimumPriceAgorot`, including the first `minimumMinutes`). Design-source adds a flat per-item fee;
+ * (`minimumPriceAgorot`, including the first `minimumMinutes`). Design-source adds a per-item fee —
+ * flat by tier, or by design-work minutes for `custom_adaptation` (see `itemDesignFee`);
  * the recommended price is rounded UP to the next 50 ₪ as the last step, which a manual override skips.
  * Every money line is an integer number of agorot and every minute an integer.
  */
@@ -45,10 +59,7 @@ export function calcQuote(input: QuoteInput, settings: Settings): QuoteBreakdown
   const base =
     settings.minimumPriceAgorot + Math.round((extraMinutes * settings.hourlyRateAgorot) / 60);
 
-  const design = items.reduce(
-    (sum, item) => sum + (settings.estimateTables.designFee[item.designSource] ?? 0),
-    0,
-  );
+  const design = items.reduce((sum, item) => sum + itemDesignFee(item, settings), 0);
 
   const extras = options.extraNeedles * settings.extraNeedleCostAgorot;
   const subtotal = base + design + extras;

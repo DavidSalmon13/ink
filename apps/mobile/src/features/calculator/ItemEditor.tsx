@@ -10,7 +10,7 @@ import {
   type Shading,
   type Size,
 } from '@/pricing';
-import { componentMetrics as m, fontFace, Text, useTheme } from '@/theme';
+import { componentMetrics as m, fontFace, Num, Text, useTheme } from '@/theme';
 import { Card, Chip, Chips, Field, IconButton, SegmentedControl, type Segment } from '@/ui';
 
 import { PLACEMENTS, toQuoteItem, type ItemState } from './item';
@@ -33,11 +33,11 @@ const SHADINGS: readonly Segment<Shading>[] = [
   { value: 'light', label: 'עדינות' },
   { value: 'full', label: 'מלאות' },
 ];
-/** Labels for the design-source tiers; the flat fee sublabel is read from Settings at render. */
+/** Labels for the design-source tiers; the fee sublabel is read from Settings at render. */
 const DESIGN_SOURCE_LABELS: readonly { value: DesignSource; label: string }[] = [
-  { value: 'ready_sketch', label: 'סקיצה מוכנה' },
+  { value: 'ready_sketch', label: 'רפרנס מוכן' },
   { value: 'custom_adaptation', label: 'התאמה אישית' },
-  { value: 'original_design', label: 'עיצוב מקורי' },
+  { value: 'original_design', label: 'סקיצה מקורית שלי' },
 ];
 
 /** A `.field` label above a control that isn't a Field (segmented controls, the placement chips). */
@@ -65,7 +65,9 @@ export interface ItemEditorProps {
 
 /**
  * One tattoo card (Calculator.html `.item`): size / detail (4 levels) / shading / design-source segmented
- * controls — the design-source tier shows its flat fee (₪) as a sublabel — placement chips, and the
+ * controls — each tier shows its fee as a sublabel (flat ₪, or the hourly rate for "התאמה אישית"); when
+ * "התאמה אישית" is selected a "זמן עבודת עיצוב" minutes field appears with the live price addition beside
+ * it (design-work time feeds the price only, never the appointment duration) — placement chips, and the
  * "זמן משוער" field prefilled with the live estimate — editable to set the override — with the "דומה:"
  * hint beside it. Every control recomputes the estimate live. Controlled: changes are reported via `onChange`.
  */
@@ -76,11 +78,19 @@ export function ItemEditor({ item, settings, index, onChange, onRemove }: ItemEd
   const estimate = estimateItemMinutes(toQuoteItem(item), settings.estimateTables);
   const hint = calibrationHint(estimate, settings.calibrationPoints);
   const minutesValue = item.minutesOverride ?? String(estimate);
-  // The design-source tiers show their flat fee (₪) as a sublabel, read from the seeded tables.
+  // Each design-source tier shows its fee as a sublabel: a flat ₪ for ready/original, the hourly rate for
+  // the time-based "התאמה אישית" (the actual addition is shown below the tiles when it's selected).
+  const designHourly = `${Math.round(settings.designHourlyRateAgorot / 100)} ₪/שעה`;
   const designSources: readonly Segment<DesignSource>[] = DESIGN_SOURCE_LABELS.map((s) => ({
     ...s,
-    sublabel: `${Math.round((settings.estimateTables.designFee[s.value] ?? 0) / 100)} ₪`,
+    sublabel:
+      s.value === 'custom_adaptation'
+        ? designHourly
+        : `${Math.round((settings.estimateTables.designFee[s.value] ?? 0) / 100)} ₪`,
   }));
+  // The live design-work addition for a "התאמה אישית" item: designMinutes × hourly ÷ 60, in agorot.
+  const designMinutes = Math.max(0, Number.parseInt(item.designMinutes?.trim() ?? '', 10) || 0);
+  const designFeeAgorot = Math.round((designMinutes * settings.designHourlyRateAgorot) / 60);
   // A real manual override is in effect (an empty field reads as "use the estimate", so it doesn't count).
   const overridden = item.minutesOverride != null && item.minutesOverride.trim() !== '';
 
@@ -138,6 +148,27 @@ export function ItemEditor({ item, settings, index, onChange, onRemove }: ItemEd
           onChange={(designSource) => onChange({ designSource })}
         />
       </Labeled>
+
+      {item.designSource === 'custom_adaptation' ? (
+        <View style={{ flexDirection: 'row', gap: t.spacing.md, alignItems: 'flex-start' }}>
+          <Field
+            label="זמן עבודת עיצוב"
+            value={item.designMinutes ?? ''}
+            onChangeText={(text) => onChange({ designMinutes: text })}
+            placeholder="0"
+            keyboardType="number-pad"
+            ltr
+            unit="דק׳"
+            style={{ width: 132 }}
+          />
+          <View style={{ flex: 1, paddingTop: 24, gap: 2 }}>
+            <Text variant="callout" color="textMuted">
+              תוספת למחיר הקעקוע
+            </Text>
+            <Num variant="headline" color="text" agorot={designFeeAgorot} />
+          </View>
+        </View>
+      ) : null}
 
       <View style={{ flexDirection: 'row', gap: t.spacing.md, alignItems: 'flex-start' }}>
         <Field
