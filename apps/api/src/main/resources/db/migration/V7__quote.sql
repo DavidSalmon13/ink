@@ -40,9 +40,13 @@ create table quote_item (
     body_placement             text    not null,
     design_source              text    not null
                                    check (design_source in ('ready_sketch', 'custom_adaptation', 'original_design')),
+    -- Design-work minutes for a custom_adaptation item (priced at Settings.design_hourly_rate_agorot); null
+    -- for the other sources. Price only — never affects the appointment duration.
+    design_minutes             integer check (design_minutes >= 0),
     -- Nullable, no FK until the Sketch epic adds the sketch table.
     sketch_id                  uuid,
-    -- Design source adds a flat per-item fee by tier (Settings.estimateTables.designFee); there is no design_hours.
+    -- Design source adds a per-item fee: a flat tier for ready_sketch/original_design, or design_minutes ×
+    -- design_hourly_rate for custom_adaptation (Settings.estimateTables.designFee / design_hourly_rate_agorot).
     -- Server-recomputed estimate; the override, when set, is what the visit minutes use.
     estimated_minutes          integer not null check (estimated_minutes >= 0),
     estimated_minutes_override integer check (estimated_minutes_override >= 0)

@@ -42,7 +42,8 @@ function quote(over: Partial<Quote> = {}): Quote {
         detailLevel: 'complex',
         shading: 'full',
         bodyPlacement: 'arm', // the raw placement id — not the resolved tier
-        designSource: 'original_design',
+        designSource: 'custom_adaptation',
+        designMinutes: 45, // design-work time, priced at the design hourly rate
         sketchId: null,
         estimatedMinutes: 150,
         estimatedMinutesOverride: null,
@@ -56,6 +57,7 @@ function quote(over: Partial<Quote> = {}): Quote {
         shading: 'none',
         bodyPlacement: 'forearm',
         designSource: 'ready_sketch',
+        designMinutes: null,
         sketchId: null,
         estimatedMinutes: 60,
         estimatedMinutesOverride: 90, // Aya's manual minutes
@@ -77,7 +79,8 @@ describe('fromQuote — hydrate the calculator from a saved quote (client-quotes
       detail: 'complex',
       shading: 'full',
       placement: 'arm',
-      designSource: 'original_design',
+      designSource: 'custom_adaptation',
+      designMinutes: '45',
       minutesOverride: null,
     });
     expect(state.items[1]).toMatchObject({
@@ -88,6 +91,7 @@ describe('fromQuote — hydrate the calculator from a saved quote (client-quotes
       shading: 'none',
       placement: 'forearm',
       designSource: 'ready_sketch',
+      designMinutes: null,
       minutesOverride: '90',
     });
   });
@@ -138,7 +142,8 @@ describe('fromQuote — hydrate the calculator from a saved quote (client-quotes
       detailLevel: 'complex',
       shading: 'full',
       bodyPlacement: 'arm',
-      designSource: 'original_design',
+      designSource: 'custom_adaptation',
+      designMinutes: 45,
       estimatedMinutesOverride: null,
     });
     expect(input.items[1]).toMatchObject({

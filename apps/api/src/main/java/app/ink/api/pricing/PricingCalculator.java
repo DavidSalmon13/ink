@@ -2,7 +2,6 @@ package app.ink.api.pricing;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The authoritative visit pricing. The minimum/needle-opening fee is charged once per visit; every money line
@@ -11,6 +10,19 @@ import java.util.Map;
 public final class PricingCalculator {
 
 	private PricingCalculator() {
+	}
+
+	/**
+	 * The design fee for one item, in agorot. {@code custom_adaptation} (התאמה אישית) is billed by the design-work
+	 * time Aya entered — {@code round(designMinutes × designHourlyRateAgorot / 60)}, i.e. 200 ₪/hour with the seed;
+	 * every other source adds the flat {@code designFee[source]}. Never affects time (price only).
+	 */
+	static long designFee(QuoteInput.Item item, PricingSettings settings) {
+		if ("custom_adaptation".equals(item.designSource())) {
+			int minutes = Math.max(0, item.designMinutes() != null ? item.designMinutes() : 0);
+			return Math.round((double) minutes * settings.designHourlyRateAgorot() / 60.0);
+		}
+		return settings.estimateTables().designFee().getOrDefault(item.designSource(), 0L);
 	}
 
 	/** Agorot the discount subtracts: round(subtotal × value/100) for percent, min(subtotal, value) for amount. */
@@ -39,10 +51,9 @@ public final class PricingCalculator {
 		long base = settings.minimumPriceAgorot()
 				+ Math.round((double) (extraMinutes * settings.hourlyRateAgorot()) / 60.0);
 
-		Map<String, Long> designFee = settings.estimateTables().designFee();
 		long design = 0;
 		for (QuoteInput.Item item : items) {
-			design += designFee.getOrDefault(item.designSource(), 0L);
+			design += designFee(item, settings);
 		}
 
 		long extras = (long) input.options().extraNeedles() * settings.extraNeedleCostAgorot();

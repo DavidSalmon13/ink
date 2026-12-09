@@ -37,6 +37,8 @@ export interface QuoteItem {
   /** The raw body-placement id (the time tier is derived from it server-side). */
   bodyPlacement: string;
   designSource: DesignSource;
+  /** Design-work minutes for a `custom_adaptation` item (priced at the design hourly rate); null otherwise. */
+  designMinutes: number | null;
   /** Nullable with no backing table until the Sketch epic. */
   sketchId: string | null;
   estimatedMinutes: number;
@@ -71,6 +73,8 @@ export interface QuoteItemInput {
   shading: Shading;
   bodyPlacement: string;
   designSource: DesignSource;
+  /** Design-work minutes for a `custom_adaptation` item; null/absent otherwise. */
+  designMinutes?: number | null;
   sketchId?: string | null;
   estimatedMinutesOverride?: number | null;
 }

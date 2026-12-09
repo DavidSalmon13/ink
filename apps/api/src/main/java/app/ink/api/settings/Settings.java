@@ -85,11 +85,12 @@ public class Settings extends SyncedEntity {
 	 * The pure-pricing view of this row (no JPA/Spring) for {@code app.ink.api.quote.QuoteService} to recompute
 	 * a quote under the additive model. The estimate tables are stored as editable JSON, so the nested numbers are
 	 * coerced to the typed maps the calculator expects: the size/detail/shading/placement offsets are integer
-	 * minutes and {@code designFee} is a flat per-source fee in agorot. {@code designHourlyRateAgorot} is no longer
-	 * read by the calculation (design is a flat tier now), but the column stays so Settings keeps its full shape.
+	 * minutes and {@code designFee} is a flat per-source fee in agorot. {@code designHourlyRateAgorot} prices a
+	 * {@code custom_adaptation} item by its design-work minutes.
 	 */
 	public PricingSettings pricing() {
-		return new PricingSettings(minimumPriceAgorot, minimumMinutes, hourlyRateAgorot, extraNeedleCostAgorot,
+		return new PricingSettings(minimumPriceAgorot, minimumMinutes, hourlyRateAgorot, designHourlyRateAgorot,
+				extraNeedleCostAgorot,
 				new PricingSettings.EstimateTables(intMap("sizeBaseMinutes"), intMap("detail"), intMap("shading"),
 						intMap("placement"), longMap("designFee")));
 	}

@@ -49,6 +49,10 @@ class QuoteItem {
 	@Column(name = "design_source", nullable = false)
 	private String designSource;
 
+	/** Design-work minutes for a custom_adaptation item (priced at the design hourly rate); null otherwise. */
+	@Column(name = "design_minutes")
+	private Integer designMinutes;
+
 	@Column(name = "sketch_id")
 	private UUID sketchId;
 
@@ -62,7 +66,7 @@ class QuoteItem {
 	}
 
 	QuoteItem(UUID id, int position, String description, String size, String detailLevel, String shading,
-			String bodyPlacement, String designSource, UUID sketchId, int estimatedMinutes,
+			String bodyPlacement, String designSource, Integer designMinutes, UUID sketchId, int estimatedMinutes,
 			Integer estimatedMinutesOverride) {
 		this.id = id;
 		this.position = position;
@@ -72,6 +76,7 @@ class QuoteItem {
 		this.shading = shading;
 		this.bodyPlacement = bodyPlacement;
 		this.designSource = designSource;
+		this.designMinutes = designMinutes;
 		this.sketchId = sketchId;
 		this.estimatedMinutes = estimatedMinutes;
 		this.estimatedMinutesOverride = estimatedMinutesOverride;
@@ -86,6 +91,7 @@ class QuoteItem {
 		this.shading = other.shading;
 		this.bodyPlacement = other.bodyPlacement;
 		this.designSource = other.designSource;
+		this.designMinutes = other.designMinutes;
 		this.sketchId = other.sketchId;
 		this.estimatedMinutes = other.estimatedMinutes;
 		this.estimatedMinutesOverride = other.estimatedMinutesOverride;
@@ -101,7 +107,8 @@ class QuoteItem {
 				&& Objects.equals(description, other.description) && Objects.equals(size, other.size)
 				&& Objects.equals(detailLevel, other.detailLevel) && Objects.equals(shading, other.shading)
 				&& Objects.equals(bodyPlacement, other.bodyPlacement)
-				&& Objects.equals(designSource, other.designSource) && Objects.equals(sketchId, other.sketchId)
+				&& Objects.equals(designSource, other.designSource)
+				&& Objects.equals(designMinutes, other.designMinutes) && Objects.equals(sketchId, other.sketchId)
 				&& Objects.equals(estimatedMinutesOverride, other.estimatedMinutesOverride);
 	}
 
@@ -135,6 +142,10 @@ class QuoteItem {
 
 	String getDesignSource() {
 		return designSource;
+	}
+
+	Integer getDesignMinutes() {
+		return designMinutes;
 	}
 
 	UUID getSketchId() {

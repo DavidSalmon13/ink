@@ -1,9 +1,10 @@
 {
-  "_comment": "Shared pricing test vectors for the Calculator & Quotes epic (calculator-preview AC2). The TypeScript src/pricing unit tests read this file; the save-quote Java pricing tests MUST reuse it so both copies agree (architecture.md Gotchas). ADDITIVE model (recalibrated with Aya 2026-12-02): estimatedMinutes = roundUpTo5(max(15, sizeBase + detailAdd + shadingAdd + placementAdd)) — size, detail, shading and placement each ADD minutes. design = Σ items estimateTables.designFee[designSource] (a flat per-item fee; design-source affects price only, never time). base = minimumPriceAgorot + max(0, visitMinutes − 30) × 5.5 ₪. subtotal = base + design + extras. discount: percent subtracts round-half-up(subtotal × value/100); amount subtracts min(subtotal, value). computed = roundUpTo50(subtotal − discount) — the recommended price rounds UP to the next 50 ₪ (5000 agorot) as the LAST step. final = priceOverrideAgorot ?? computed — a manual override is used as entered and SKIPS the 50 ₪ rounding. All money is integer agorot; all minutes integer. `placement` on an item is the resolved tier (easy|medium|hard); discountValue is a percent for discountType=percent and agorot for discountType=amount.",
+  "_comment": "Shared pricing test vectors for the Calculator & Quotes epic (calculator-preview AC2). The TypeScript src/pricing unit tests read this file; the save-quote Java pricing tests MUST reuse it so both copies agree (architecture.md Gotchas). ADDITIVE model (recalibrated with Aya 2026-12-02): estimatedMinutes = roundUpTo5(max(15, sizeBase + detailAdd + shadingAdd + placementAdd)) — size, detail, shading and placement each ADD minutes. design = Σ items designFor(item): for designSource=custom_adaptation it is round-half-up(designMinutes × designHourlyRateAgorot / 60) — the time Aya spent designing, at 200 ₪/hour (design-source-pricing, Aya 2026-12-09); for every other source it is the flat estimateTables.designFee[designSource] (ready_sketch 0, original_design 10000). Design always affects price only, never time — designMinutes does NOT change the appointment duration. base = minimumPriceAgorot + max(0, visitMinutes − 30) × 5.5 ₪. subtotal = base + design + extras. discount: percent subtracts round-half-up(subtotal × value/100); amount subtracts min(subtotal, value). computed = roundUpTo50(subtotal − discount) — the recommended price rounds UP to the next 50 ₪ (5000 agorot) as the LAST step. final = priceOverrideAgorot ?? computed — a manual override is used as entered and SKIPS the 50 ₪ rounding. All money is integer agorot; all minutes integer. `placement` on an item is the resolved tier (easy|medium|hard); `designMinutes` is the per-item design-work time in minutes (used only when designSource=custom_adaptation; absent/null elsewhere); discountValue is a percent for discountType=percent and agorot for discountType=amount.",
   "settings": {
     "minimumPriceAgorot": 35000,
     "minimumMinutes": 30,
     "hourlyRateAgorot": 33000,
+    "designHourlyRateAgorot": 20000,
     "needleOpeningCostAgorot": 7000,
     "extraNeedleCostAgorot": 5000,
     "estimateTables": {
@@ -11,7 +12,7 @@
       "detail": { "minimal": 0, "medium": 20, "detailed": 45, "complex": 75 },
       "shading": { "none": 0, "light": 15, "full": 40 },
       "placement": { "easy": 0, "medium": 15, "hard": 30 },
-      "designFee": { "ready_sketch": 0, "custom_adaptation": 10000, "original_design": 20000 }
+      "designFee": { "ready_sketch": 0, "custom_adaptation": 0, "original_design": 10000 }
     },
     "calibrationPoints": [
       { "label": "arm", "minutes": 180 },
@@ -155,20 +156,44 @@
       "expected": { "itemsEstimatedMinutes": [90], "visitMinutes": 90, "base": 68000, "design": 0, "extras": 0, "discount": 0, "subtotal": 68000, "computed": 70000, "final": 70000 }
     },
     {
-      "name": "design-adaptation (flat +100 shekel, no time)",
+      "name": "design-adaptation-time (התאמה אישית: 30 min design work × 200/hr = 100 shekel, no tattoo time)",
       "items": [
-        { "description": "התאמה אישית", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "custom_adaptation" }
+        { "description": "התאמה אישית", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "custom_adaptation", "designMinutes": 30 }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
       "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 10000, "extras": 0, "discount": 0, "subtotal": 69750, "computed": 70000, "final": 70000 }
     },
     {
-      "name": "design-original (flat +200 shekel, no time)",
+      "name": "design-adaptation-90min (90 min design work × 200/hr = 300 shekel, no tattoo time)",
       "items": [
-        { "description": "עיצוב מקורי", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "original_design" }
+        { "description": "התאמה אישית ארוכה", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "custom_adaptation", "designMinutes": 90 }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
-      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 20000, "extras": 0, "discount": 0, "subtotal": 79750, "computed": 80000, "final": 80000 }
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 30000, "extras": 0, "discount": 0, "subtotal": 89750, "computed": 90000, "final": 90000 }
+    },
+    {
+      "name": "design-adaptation-zero (התאמה אישית with no design time -> 0 shekel)",
+      "items": [
+        { "description": "התאמה אישית ללא זמן", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "custom_adaptation", "designMinutes": null }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 0, "extras": 0, "discount": 0, "subtotal": 59750, "computed": 60000, "final": 60000 }
+    },
+    {
+      "name": "design-adaptation-rounding (20 min × 200/60 = 6666.67 -> round half up 6667 agorot)",
+      "items": [
+        { "description": "התאמה אישית עם עיגול", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "custom_adaptation", "designMinutes": 20 }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 6667, "extras": 0, "discount": 0, "subtotal": 66417, "computed": 70000, "final": 70000 }
+    },
+    {
+      "name": "design-original (סקיצה מקורית שלי: flat +100 shekel, no time)",
+      "items": [
+        { "description": "סקיצה מקורית שלי", "size": "M", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "original_design" }
+      ],
+      "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },
+      "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 75, "base": 59750, "design": 10000, "extras": 0, "discount": 0, "subtotal": 69750, "computed": 70000, "final": 70000 }
     },
     {
       "name": "extra-needles (2 x 50 shekel)",
@@ -219,9 +244,9 @@
       "expected": { "itemsEstimatedMinutes": [75], "visitMinutes": 50, "base": 46000, "design": 0, "extras": 0, "discount": 0, "subtotal": 46000, "computed": 50000, "final": 50000 }
     },
     {
-      "name": "multi-item (two tattoos; one adaptation fee; 230 min total)",
+      "name": "multi-item (two tattoos; one 30-min adaptation fee = 100 shekel; 230 min total)",
       "items": [
-        { "description": "פריט מורכב", "size": "M", "detail": "detailed", "shading": "full", "placement": "medium", "designSource": "custom_adaptation" },
+        { "description": "פריט מורכב", "size": "M", "detail": "detailed", "shading": "full", "placement": "medium", "designSource": "custom_adaptation", "designMinutes": 30 },
         { "description": "פריט קטן", "size": "S", "detail": "minimal", "shading": "none", "placement": "easy", "designSource": "ready_sketch" }
       ],
       "options": { "extraNeedles": 0, "discountType": "none", "discountValue": 0, "priceOverrideAgorot": null },

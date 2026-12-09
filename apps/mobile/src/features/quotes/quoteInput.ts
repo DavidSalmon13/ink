@@ -70,6 +70,7 @@ export function buildQuoteInput(
       shading: item.shading,
       bodyPlacement: item.placement,
       designSource: item.designSource,
+      designMinutes: priced.designMinutes,
       sketchId: null,
       estimatedMinutesOverride: priced.estimatedMinutesOverride,
     };

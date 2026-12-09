@@ -96,6 +96,7 @@ class PricingVectorsTest {
 				s.get("minimumPriceAgorot").asLong(),
 				s.get("minimumMinutes").asInt(),
 				s.get("hourlyRateAgorot").asLong(),
+				s.get("designHourlyRateAgorot").asLong(),
 				s.get("extraNeedleCostAgorot").asLong(),
 				new PricingSettings.EstimateTables(intMap(t.get("sizeBaseMinutes")), intMap(t.get("detail")),
 						intMap(t.get("shading")), intMap(t.get("placement")), longMap(t.get("designFee"))));
@@ -111,6 +112,7 @@ class PricingVectorsTest {
 					it.get("shading").asText(),
 					it.get("placement").asText(),
 					it.get("designSource").asText(),
+					it.hasNonNull("designMinutes") ? it.get("designMinutes").asInt() : null,
 					it.hasNonNull("estimatedMinutesOverride") ? it.get("estimatedMinutesOverride").asInt() : null));
 		}
 		return items;
