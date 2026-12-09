@@ -24,7 +24,7 @@ specs:
       - "apps/mobile/app/(tabs)/calendar.tsx"
   - folder: 2026-12-01-appointment-editor
     slug: appointment-editor
-    status: shaped
+    status: done
     branch: feat/calendar-appointments/appointment-editor
     covers:
       - apps/mobile/src/features/appointments/**
@@ -32,7 +32,7 @@ specs:
       - apps/mobile/src/features/calendar/CalendarScreen.tsx
   - folder: 2026-12-03-book-from-quote
     slug: book-from-quote
-    status: in-progress
+    status: done
     branch: feat/calendar-appointments/book-from-quote
     covers:
       - apps/mobile/src/features/appointments/prefillFromQuote.ts
