@@ -1,7 +1,7 @@
 # Book From Quote
 
 > Epic: ../../epic.md
-> Status: in-progress
+> Status: done
 > Branch: feat/calendar-appointments/book-from-quote
 > Covers: apps/mobile/src/features/appointments/prefillFromQuote.ts, apps/mobile/src/features/appointments/QuotePickerField.tsx, and additive touches to apps/mobile/src/features/appointments/AppointmentEditorModal.tsx + AppointmentEditor.tsx (appointment-editor), apps/mobile/src/features/calendar/CalendarScreen.tsx + apps/mobile/app/(tabs)/calendar.tsx (calendar-view), apps/mobile/src/features/quotes/QuoteRow.tsx + ClientQuotes.tsx (client-quotes)
 
