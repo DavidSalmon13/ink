@@ -52,9 +52,11 @@ As Aya:
    - `base = minimumPriceAgorot + max(0, visitMinutes − minimumMinutes) × (hourlyRateAgorot / 60)`
      (550 agorot/min with the seed; the 350 ₪ minimum/needle-opening fee is charged once per visit and
      includes the first 30 min);
-   - `design = Σ items designFeeAgorot[designSource]` — a **flat per-item fee** from
-     `estimateTables.designFee` (`ready_sketch` 0, `custom_adaptation` 10000, `original_design` 20000
-     agorot); there is no hours input, and design-source is the only input that adds money, never time;
+   - `design = Σ items designFeeOf(item)` — per item: `ready_sketch` 0 and `original_design` 10000 agorot
+     are **flat** fees from `estimateTables.designFee`; `custom_adaptation` is **time-based**,
+     `round(item.designMinutes × designHourlyRateAgorot / 60)` (200 ₪/hour with the seed, so its `designFee`
+     entry is 0 and unused). `designMinutes` is a per-item input (free minutes) that adds **money only** and
+     never affects time; design-source is still the only axis that adds money;
    - `extras = extraNeedles × extraNeedleCostAgorot`;
    - `subtotal = base + design + extras`; `discounted = applyDiscount(subtotal)` where percent subtracts
      `round(subtotal × value/100)` and amount subtracts `min(subtotal, valueAgorot)` (never below 0);
@@ -78,11 +80,12 @@ As Aya:
    "figure with book"→דמות עם ספר) as "דומה: &lt;label&gt; ≈ &lt;minutes&gt; דק׳".
 4. AC4 (item editor): each tattoo card matches `Calculator.html`'s `.item` — size (XS–XL with the cm
    sublabels), detail — **four levels** (מינימליסטי / בינוני / הרבה פרטים / מורכב מאוד, +0/20/45/75 min) —
-   shading (ללא/עדינות/מלאות, +0/15/40) and design-source (סקיצה מוכנה 0 ₪ / התאמה אישית משמעותית 100 ₪ /
-   עיצוב מקורי מאפס 200 ₪) segmented controls, the placement chips (spanning all three time tiers, +0/15/30,
-   including the hard-tier locations ribs/neck/hands/feet/spine/sternum at the `hard` add), **no
-   "שעות עיצוב" field** (the design fee is the flat tier of the chosen design-source), and a
-   "זמן משוער … דק׳" field prefilled with the estimate, editable to set the override, with the hint and
+   shading (ללא/עדינות/מלאות, +0/15/40) and design-source (רפרנס מוכן 0 ₪ / התאמה אישית 200 ₪/שעה /
+   סקיצה מקורית שלי 100 ₪) segmented controls, the placement chips (spanning all three time tiers, +0/15/30,
+   including the hard-tier locations ribs/neck/hands/feet/spine/sternum at the `hard` add); when
+   **התאמה אישית** is selected a **"זמן עבודת עיצוב" (minutes) field** appears with the live price addition
+   ("תוספת למחיר הקעקוע") beside it — design-work time feeds the price only, never the appointment duration;
+   and a "זמן משוער … דק׳" field prefilled with the estimate, editable to set the override, with the hint and
    "אפשר לערוך ידנית"
    beside it. When the field holds a manual override, a "חזרה לאומדן" affordance clears it back to the
    computed estimate. Changing any control recomputes live. "קעקוע נוסף" adds an item; items can be
@@ -113,12 +116,13 @@ As Aya:
 - **`src/pricing` (pure TS, no React, no network).** `types.ts` (`Size`, `Detail`, `Shading`,
   `PlacementTier`, `DesignSource`, `QuoteItemInput`, `QuoteOptionsInput`, `QuoteBreakdown`) — `Detail` has
   four levels, `DesignSource` is `ready_sketch | custom_adaptation | original_design`, and `QuoteItemInput`
-  no longer carries `designHours`;
+  carries a nullable `designMinutes` (used only for `custom_adaptation`), not `designHours`;
   `roundUpTo5.ts` (ceil to the next 5 with an `EPS ≈ 1e-6` to absorb float error just over a multiple);
   `roundUpTo50.ts` (ceil agorot to the next 5000); `estimate.ts` (`estimateItemMinutes` = the sum of the
   four additive offsets, `placementTierOf` via a placement-id → tier map); `calc.ts`
-  (`calcQuote(input, settings) → QuoteBreakdown` with every agorot line — flat per-source `designFee` and
-  the final `roundUpTo50` after the discount); `calibration.ts`
+  (`calcQuote(input, settings) → QuoteBreakdown` with every agorot line — per-item `designFee` that is flat
+  for ready/original and `designMinutes × designHourlyRateAgorot / 60` for custom_adaptation, and the final
+  `roundUpTo50` after the discount); `calibration.ts`
   (`nearestCalibration` + the English→Hebrew label map). It takes a `Settings` value in; it does not
   fetch. Mirrors how the Java `app.ink.api.pricing` package will be structured in `save-quote`.
 - **`fixtures/pricing-vectors.json`** at the repo root: `{ "settings": {…seed defaults…}, "cases": [ … ] }`,
@@ -127,8 +131,8 @@ As Aya:
 - **`src/features/calculator`.** `useSettings.ts` — a TanStack Query hook wrapping `getSettings`
   (`src/api/settings.ts`), so the feature never touches api-conventions' file. `calculatorState.ts` — a
   `useReducer` over the items + options. `ItemEditor.tsx` — one `.item` card built from
-  `SegmentedControl`, `Chip`/`Chips`, `Field`, and the theme `Num` (no שעות עיצוב field — the design fee is
-  the flat tier of the chosen design-source); the estimate field is prefilled from
+  `SegmentedControl`, `Chip`/`Chips`, `Field`, and the theme `Num` (a "זמן עבודת עיצוב" minutes field shows
+  only for `custom_adaptation`, with its live "תוספת למחיר הקעקוע"); the estimate field is prefilled from
   `estimateItemMinutes` and becomes the override when edited; the hint comes from `nearestCalibration`.
   `Summary.tsx` — the breakdown `Card`, derived from `calcQuote`. `copyQuoteText.ts` — builds the AC6
   string. `CalculatorScreen.tsx` — composes the items + "קעקוע נוסף", the "אפשרויות נוספות" `details`
@@ -168,6 +172,7 @@ As Aya:
 
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
+| 2026-12-09 | David Schwartzman | change | AC1 + AC4 + Technical Approach: design-source pricing redefined per Aya. Relabel סקיצה מוכנה→**רפרנס מוכן** (0 ₪); עיצוב מקורי→**סקיצה מקורית שלי**, now a **flat 100 ₪** (was 200 ₪); **התאמה אישית** becomes **time-based** — a new per-item free-minutes field "זמן עבודת עיצוב" priced at `designMinutes × designHourlyRateAgorot / 60` (200 ₪/hour, the rate already seeded in V3), shown with a live "תוספת למחיר הקעקוע". `designMinutes` feeds the price only, never the appointment duration (`זמן משוער` stays independently editable). `fixtures/pricing-vectors.json` regenerated (shared contract — save-quote Java copy in lockstep); `designFee` reshaped (ready 0 / custom 0 / original 10000) + `designHourlyRateAgorot` now read by the calc. data-model.md Pricing + Decision #3 updated. — Aya 2026-12-09: original sketches cost more and custom work should be billed by the hours she sits on the design | — |
 | 2026-11-25 | david-schwartzman | created | Initial shaping (role: Both, mode: setup, test mode: TDD). Decisions: client section deferred to save-quote; client-side Hebrew calibration-label map with nearest-by-estimated-minutes; itemized copy text. Noted deviations: no `Calculator.ipad.html` (iPad reuses the iPhone layout); the mockup's sample hint "דומה: דובדבן ≈ 80" is illustrative — the implementation uses the data-model nearest-point rule, to confirm with Aya in T10. | — |
 | 2026-12-02 | David Schwartzman | deviation | T5: the item editor's detail control now has **4** options (מינימליסטי/בינוני/הרבה פרטים/מורכב מאוד) and the design-source control shows **3 new** options (סקיצה מוכנה/התאמה אישית/עיצוב מקורי) with the flat fee as a ₪ sublabel, and the "שעות עיצוב" field is removed — diverging from `Calculator.html`, which still shows the old 3 detail labels, the old design-source labels and the hours field. The mockup's visual style is kept; only the option set follows the recalibrated spec (AC4). Same deviation pattern as the hard-tier chips. | — |
 | 2026-12-02 | David Schwartzman | change | AC1/AC2/AC4/AC5 + Technical Approach: pricing formula recalibrated per Aya — estimated minutes switch from multiplicative (sizeBase × detail × shading × placement) to **additive** (sizeBase + detailAdd + shadingAdd + placementAdd); size/shading/placement each add time. New weights: size XS40/S55/M75/L110/XL160, detail now **4 levels** +0/20/45/75, shading +0/15/40, placement +0/15/30. Design fee becomes a **flat ₪ tier** (סקיצה מוכנה 0 / התאמה אישית 100 / עיצוב מקורי 200), replacing hours×rate — removed the שעות עיצוב field, `designHours`, `designHourlyRateAgorot`, and the client-reference source. Added `roundUpTo50`: the recommended price rounds up to the next 50 ₪ as the last step; a manual override skips it. `fixtures/pricing-vectors.json` regenerated (shared contract — save-quote Java copy + V7 columns reshaped in lockstep). data-model.md Pricing/estimate tables + Decision #3 updated. Reopened from done. — Aya: the calculator still mispriced real visits; old multiplicative weights over-weighted size and double-counted complexity | — |

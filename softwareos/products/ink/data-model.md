@@ -68,22 +68,28 @@ booked as **several appointments** (sessions of a large piece).
 
 ### QuoteItem — one tattoo within the visit
 `id, quoteId, position, description, size, detailLevel, shading, bodyPlacement,
-designSource (ready_sketch|custom_adaptation|original_design), sketchId?,
+designSource (ready_sketch|custom_adaptation|original_design), designMinutes?, sketchId?,
 estimatedMinutes (calculated), estimatedMinutesOverride?`.
+`designMinutes` is the design-work time (minutes) for a `custom_adaptation` item; null for the
+other sources. It feeds the **price** only — never the appointment duration.
 
 **Pricing (per visit):**
 ```
 visitMinutes = Σ items (override ?? estimated)
 base         = 350 ₪ + max(0, visitMinutes − 30) × 5.5 ₪     ← minimum/needle fee once per visit, incl. first 30 min
-design       = Σ items: designFee(designSource)                ← flat per-item fee by source
+design       = Σ items: designFeeOf(item)                      ← per-item design fee (see below)
 extras       = extraNeedles × extraNeedleCost                   ← only if added under "more options"
 subtotal     = base + design + extras
 discounted   = applyDiscount(subtotal)                          ← discount applies to the whole subtotal, design fee included
 final        = priceOverride ?? roundUpTo50(discounted)         ← recommended price rounds UP to the next 50 ₪; a manual override skips rounding
 ```
 Size, detail, shading and placement affect **time** (added minutes); design source is the only input that
-affects **price** directly. `designFee`: סקיצה מוכנה (ready) = 0 ₪, התאמה אישית משמעותית (adaptation) =
-100 ₪, עיצוב מקורי מאפס (original) = 200 ₪.
+affects **price** directly. The design fee per item (`designFeeOf`, recalibrated with Aya 2026-12-09):
+- **רפרנס מוכן** (`ready_sketch`, ready reference) = **0 ₪**.
+- **סקיצה מקורית שלי** (`original_design`, Aya's own original sketch) = flat **100 ₪**.
+- **התאמה אישית** (`custom_adaptation`, custom design) = **`round(designMinutes × designHourlyRateAgorot / 60)`**
+  — the design-work time Aya spent, at **200 ₪/hour** (`designHourlyRateAgorot` = 20000 agorot).
+  `custom_adaptation`'s `designFee` table entry is therefore 0 (unused).
 
 **Time estimate (per item):**
 ```
@@ -98,7 +104,10 @@ estimatedMinutes = roundUpTo5( max(15, sizeBase + detailAdd + shadingAdd + place
 | L (13–20 cm) | 110 | | מורכב מאוד (complex) | 75 | | | | | | |
 | XL (20 cm+ / half sleeve, back piece) | 160 | | | | | | | | | |
 
-- Design source doesn't change tattoo time; it adds the flat `designFee` above. There is no `designHours`.
+- Design source never changes tattoo time; it adds the per-item design fee above. For `custom_adaptation`,
+  Aya enters `designMinutes` (design-work time) and the fee is that time at `designHourlyRateAgorot` — this
+  is the only money input that scales with a per-item minutes value, and it still never touches the
+  appointment duration (`estimatedMinutes` / its override). The other sources use the flat `designFee`.
 - All numbers live in `Settings.estimateTables` and can be edited. The estimate is a starting point and
   Aya can always override it (`estimatedMinutesOverride`).
 - Worked anchor (Aya, 2026-12-02): S + minimal + light + hard = 55 + 0 + 15 + 30 = 100 min →
@@ -194,7 +203,7 @@ deliveryStatus (queued|sent|failed|skipped_no_consent), providerMessageId?, erro
 |---|---|---|
 | 1 | Can one quote be booked as several appointments? | **Yes**: `Quote 1 → many Appointment` |
 | 2 | Does the discount also apply to the design fee? | **Yes**: discount applies to the whole subtotal |
-| 3 | Time-estimate formula | **Additive** (recalibrated with Aya 2026-12-02): size base + detail + shading + placement **added minutes**; design source adds a flat ₪ fee (not time); the recommended price rounds up to the next 50 ₪. Editable tables (see Quote section). Superseded the earlier multiplicative `size × detail × shading × placement`. |
+| 3 | Time-estimate formula | **Additive** (recalibrated with Aya 2026-12-02): size base + detail + shading + placement **added minutes**; the recommended price rounds up to the next 50 ₪. Editable tables (see Quote section). Superseded the earlier multiplicative `size × detail × shading × placement`. **Design fee updated 2026-12-09**: רפרנס מוכן 0 ₪, סקיצה מקורית שלי flat 100 ₪, התאמה אישית = `designMinutes × 200 ₪/hour` (replaced the earlier flat adaptation 100 ₪ / original 200 ₪). Design never affects time. |
 | 4 | Do quotes expire? | **No** |
 | 5 | Record client requests for sketch variations? | **No** |
 | 6 | Must a reserved sketch be linked to a client? | **Yes**: required when `status = reserved` |

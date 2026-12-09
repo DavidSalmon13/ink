@@ -56,8 +56,9 @@ As Aya:
      placementAddMinutes) )` — **additive** minute offsets from `estimateTables`, not multipliers;
    - `visitMinutes = Σ items (override ?? estimated)`;
    - `base = minimumPriceAgorot + max(0, visitMinutes − minimumMinutes) × (hourlyRateAgorot / 60)`;
-   - `design = Σ items designFeeAgorot[designSource]` — a **flat** per-item fee from
-     `estimateTables.designFee` (ready_sketch 0, custom_adaptation 10000, original_design 20000); no hours;
+   - `design = Σ items designFeeOf(item)` — per item: flat from `estimateTables.designFee` for `ready_sketch`
+     (0) and `original_design` (10000); `custom_adaptation` is `round(designMinutes × designHourlyRateAgorot
+     / 60)` (200 ₪/hour); design never affects time;
    - `extras = extraNeedles × extraNeedleCostAgorot`; `subtotal = base + design + extras`;
    - `applyDiscount`: percent subtracts `round(subtotal × value/100)` **round-half-up**, amount subtracts
      `min(subtotal, valueAgorot)` — never below 0; `discounted = applyDiscount(subtotal)`;
@@ -73,11 +74,11 @@ As Aya:
    `discount_type` (`none|percent|amount`), `discount_value`, `extra_needles`, `price_override_agorot` (nullable),
    `computed_price_agorot`, `final_price_agorot`, `estimated_minutes_total`. `quote_item` has `id` uuid PK,
    `quote_id` FK → `quote(id)`, `position`, `description`, `size`, `detail_level`, `shading`, `body_placement`,
-   `design_source` (`ready_sketch|custom_adaptation|original_design`), `sketch_id` (**nullable, no FK** until the
+   `design_source` (`ready_sketch|custom_adaptation|original_design`), `design_minutes` (**nullable** integer ≥ 0 —
+   the design-work minutes for a `custom_adaptation` item, price only), `sketch_id` (**nullable, no FK** until the
    Sketch epic), `estimated_minutes`, `estimated_minutes_override` (nullable). There is **no `design_hours`
-   column** (the design fee is a flat tier by source). Money is integer agorot; soft delete only (no hard
-   deletes). Setup mode: `V7__quote.sql` is edited in place and the dev DB reset (no production data), rather
-   than adding a `V8` migration.
+   column**. Money is integer agorot; soft delete only (no hard deletes). Setup mode: `V7__quote.sql` is edited
+   in place and the dev DB reset (no production data), rather than adding a `V8` migration.
 3. AC3 (`PUT /quotes/{id}` with authoritative recompute): create/update under the `VersionedWrites` rules — no row
    → insert at version 0; row equals the payload → return unchanged (idempotent retry, no version bump); version
    matches → apply + 1; otherwise → **409 `version_conflict`** carrying the current record; soft-deleted → 404.
@@ -114,11 +115,12 @@ As Aya:
 - **`app.ink.api.pricing` (pure Java, no Spring).** Mirrors `apps/mobile/src/pricing` under the **additive**
   model: `RoundUpTo5` (ceil to the next 5 with an `EPS`), `RoundUpTo50` (ceil agorot to the next 5000),
   `Estimate` (`estimateItemMinutes` = sum of the additive offsets, `placementTierOf`),
-  `PricingCalculator.calcQuote(input, settings) → QuoteBreakdown` with every agorot line (flat per-source
-  `designFee`, final `roundUpTo50` after the discount), and `applyDiscount` (percent round-half-up; amount clamp
+  `PricingCalculator.calcQuote(input, settings) → QuoteBreakdown` with every agorot line (per-item `designFee`:
+  flat for ready/original, `designMinutes × designHourlyRateAgorot / 60` for custom_adaptation; final
+  `roundUpTo50` after the discount), and `applyDiscount` (percent round-half-up; amount clamp
   to subtotal, ≥ 0). Takes a `Settings` value in; it does not fetch. `nearestCalibration` / the Hebrew label map
   are UI-only and are **not** ported. `Detail` has four levels; `DesignSource` is
-  `ready_sketch|custom_adaptation|original_design`; there is no `designHours`.
+  `ready_sketch|custom_adaptation|original_design`; `QuoteInput.Item` carries `designMinutes`, not `designHours`.
 - **Shared-vector test.** A JUnit 5 test (`pricing/PricingVectorsTest`) reads `fixtures/pricing-vectors.json` from
   the repo root (path resolved relative to the `apps/api` module) with Jackson and asserts `roundUpTo5[]`,
   `estimateFromProduct[]`, and `cases[]` — the same file `src/pricing/__tests__` reads, so the two copies can
@@ -161,6 +163,7 @@ As Aya:
 
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
+| 2026-12-09 | David Schwartzman | change | AC1 + AC2 + Technical Approach: track `calculator-preview`'s design-source pricing change (shared `fixtures/pricing-vectors.json` is the contract). Java `app.ink.api.pricing` now prices `custom_adaptation` by `designMinutes × designHourlyRateAgorot / 60` (200 ₪/hour) and `original_design` as a flat 100 ₪; `PricingSettings` reads `designHourlyRateAgorot`; `QuoteInput.Item`/`QuoteItem`/`QuoteController` DTOs gain `designMinutes`. `V7__quote.sql` adds `design_minutes` (nullable, edited in place — setup mode); `V3__settings.sql` `designFee` reseeded (custom 0 / original 10000). `PricingVectorsTest` reproduces the new vectors; `QuoteIT` original-design price updated (200→100 ₪). — the design fee rule changed in `calculator-preview`; the authoritative Java copy and schema must match or the shared-vector test fails | — |
 | 2026-11-25 | david-schwartzman | created | Initial shaping (role: Both, mode: setup, test mode: TDD). Decisions: quote title auto-derived from item descriptions and editable in the save sheet; full quotes backend (PUT + GET list/single + soft DELETE) built here, client-quotes consumes it; the client picker reuses the done clients epic; the save block mounts into CalculatorScreen (calculator-preview's covers) via an additive slot, recorded as a related touch; "קביעת תור" stays hidden until the Calendar epic. | — |
 | 2026-11-26 | david-schwartzman | verified | T10 (client/save block fidelity): recorded deviations from `Calculator.html` — (1) no `Calculator.ipad.html`, so the iPad pane reuses the iPhone composition (same deviation `calculator-preview` recorded); (2) the "קביעת תור" button is hidden until the Calendar epic ships. Live iPhone/iPad simulator screenshots were waived by the owner (no iOS simulator available on the Windows dev host); the block is built from `src/ui` tokens only and passes `save-quote.test.tsx`. | — |
 | 2026-12-02 | David Schwartzman | change | AC1 + AC2 + Technical Approach: track `calculator-preview`'s additive pricing recalibration (shared `fixtures/pricing-vectors.json` is the contract). Java `app.ink.api.pricing` mirrors the additive estimate (size+detail+shading+placement added minutes), the flat per-source `designFee`, and the new `roundUpTo50` final step. `V7__quote.sql`: `design_source` enum → `ready_sketch|custom_adaptation|original_design`, **drop `design_hours`** (setup mode — V7 edited in place, dev DB reset). Reopened from done. — the pricing formula changed in `calculator-preview`; the authoritative Java copy and schema must match or the shared-vector test fails | — |
