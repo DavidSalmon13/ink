@@ -27,8 +27,8 @@ the app-shell placeholder at `app/(tabs)/calculator.tsx` and consumes the existi
 **Design:** `design/pages/Calculator.html` (iPhone) is the source of truth; there is no
 `Calculator.ipad.html`, so the iPad layout reuses the iPhone composition centered in the pane (recorded
 as a deviation). The client-picker block at the top of the mockup is intentionally omitted here (it is
-`save-quote`). The copy-to-clipboard text has no mockup and uses the itemized format in AC6, which Aya
-approves from a screenshot.
+`save-quote`). The copy-to-clipboard text has no mockup and uses the total-only format in AC6 (Aya asked
+to drop the itemized detail, 2026-12-09).
 
 ## Goals & User Stories
 
@@ -96,10 +96,10 @@ As Aya:
    mockup (the design, needles and discount rows are hidden when zero), with the minimum-fee helper line.
    סה״כ shows the recommended price rounded up to the nearest 50 ₪; a manual מחיר ידני override is shown
    exactly as entered. Numbers and ₪ are isolated LTR runs.
-6. AC6 (copy, no client): "העתקת הצעה" copies itemized Hebrew text to the clipboard —
-   `הצעת מחיר` / blank line / one line per tattoo `<description> · <size> · <shading?> · <minutes> דק׳` /
-   blank line / `משך ביקור: <n> דק׳` / `סה״כ: <total> ₪` — and shows the toast "ההצעה הועתקה". No client
-   is chosen, nothing is saved, and no "שמירת הצעה" button appears in this spec.
+6. AC6 (copy, no client): "העתקת הצעה" copies just the total to the clipboard — the single line
+   `סה״כ: <total> ₪` — and shows the toast "ההצעה הועתקה". The itemized breakdown (per-tattoo lines and
+   visit length) is intentionally omitted (Aya 2026-12-09: too much detail). No client is chosen, nothing
+   is saved, and no "שמירת הצעה" button appears in this spec.
 7. AC7 (fidelity): the screen uses only `src/ui` components and theme tokens, with logical start/end and
    light+dark support, and matches `Calculator.html` on iPhone. There being no `.ipad.html`, the iPad
    pane reuses the iPhone layout (recorded in the Changelog). The settings load shows the shared loading
@@ -174,6 +174,7 @@ As Aya:
 |---|---|---|---|---|
 | 2026-12-09 | David Schwartzman | change | AC1 + AC4 + Technical Approach: design-source pricing redefined per Aya. Relabel סקיצה מוכנה→**רפרנס מוכן** (0 ₪); עיצוב מקורי→**סקיצה מקורית שלי**, now a **flat 100 ₪** (was 200 ₪); **התאמה אישית** becomes **time-based** — a new per-item free-minutes field "זמן עבודת עיצוב" priced at `designMinutes × designHourlyRateAgorot / 60` (200 ₪/hour, the rate already seeded in V3), shown with a live "תוספת למחיר הקעקוע". `designMinutes` feeds the price only, never the appointment duration (`זמן משוער` stays independently editable). `fixtures/pricing-vectors.json` regenerated (shared contract — save-quote Java copy in lockstep); `designFee` reshaped (ready 0 / custom 0 / original 10000) + `designHourlyRateAgorot` now read by the calc. data-model.md Pricing + Decision #3 updated. — Aya 2026-12-09: original sketches cost more and custom work should be billed by the hours she sits on the design | — |
 | 2026-11-25 | david-schwartzman | created | Initial shaping (role: Both, mode: setup, test mode: TDD). Decisions: client section deferred to save-quote; client-side Hebrew calibration-label map with nearest-by-estimated-minutes; itemized copy text. Noted deviations: no `Calculator.ipad.html` (iPad reuses the iPhone layout); the mockup's sample hint "דומה: דובדבן ≈ 80" is illustrative — the implementation uses the data-model nearest-point rule, to confirm with Aya in T10. | — |
+| 2026-12-09 | David Schwartzman | change | AC6: "העתקת הצעה" now copies only the total line `סה״כ: <total> ₪`; the itemized breakdown (per-tattoo `<description> · <size> · <shading?> · <minutes> דק׳` lines, the `הצעת מחיר` heading and `משך ביקור`) is dropped. `copyQuoteText` now takes just the breakdown; `calculator.test.tsx` AC6 assertion updated. — Aya: the copied quote had excessive detail, she only wants the price to paste into WhatsApp/Instagram | — |
 | 2026-12-02 | David Schwartzman | deviation | T5: the item editor's detail control now has **4** options (מינימליסטי/בינוני/הרבה פרטים/מורכב מאוד) and the design-source control shows **3 new** options (סקיצה מוכנה/התאמה אישית/עיצוב מקורי) with the flat fee as a ₪ sublabel, and the "שעות עיצוב" field is removed — diverging from `Calculator.html`, which still shows the old 3 detail labels, the old design-source labels and the hours field. The mockup's visual style is kept; only the option set follows the recalibrated spec (AC4). Same deviation pattern as the hard-tier chips. | — |
 | 2026-12-02 | David Schwartzman | change | AC1/AC2/AC4/AC5 + Technical Approach: pricing formula recalibrated per Aya — estimated minutes switch from multiplicative (sizeBase × detail × shading × placement) to **additive** (sizeBase + detailAdd + shadingAdd + placementAdd); size/shading/placement each add time. New weights: size XS40/S55/M75/L110/XL160, detail now **4 levels** +0/20/45/75, shading +0/15/40, placement +0/15/30. Design fee becomes a **flat ₪ tier** (סקיצה מוכנה 0 / התאמה אישית 100 / עיצוב מקורי 200), replacing hours×rate — removed the שעות עיצוב field, `designHours`, `designHourlyRateAgorot`, and the client-reference source. Added `roundUpTo50`: the recommended price rounds up to the next 50 ₪ as the last step; a manual override skips it. `fixtures/pricing-vectors.json` regenerated (shared contract — save-quote Java copy + V7 columns reshaped in lockstep). data-model.md Pricing/estimate tables + Decision #3 updated. Reopened from done. — Aya: the calculator still mispriced real visits; old multiplicative weights over-weighted size and double-counted complexity | — |
 | 2026-12-01 | David Schwartzman | change | AC4 + new AC8: expose hard-tier placement chips (ribs/neck/hands/feet/spine/sternum, `hard`=1.25); add "חזרה לאומדן" to clear a manual minutes override; add a confirm-guarded "reset all" control; dropped the hard-chips Out-of-Scope exclusion — Aya's feedback (voice note 2026-11-29): body location often didn't change the price, no way to clear an override, no way to start over | — |

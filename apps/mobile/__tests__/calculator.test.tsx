@@ -183,7 +183,7 @@ describe('options and summary', () => {
 // ---- AC6: copy, no client -----------------------------------------------------------------------
 
 describe('copy quote', () => {
-  it('copies itemized Hebrew text and shows the toast; saving is disabled with no client', async () => {
+  it('copies just the total price and shows the toast; saving is disabled with no client', async () => {
     const field = await renderCalculator();
 
     await fireEvent.changeText(screen.getByLabelText('תיאור קעקוע 1'), 'ורד');
@@ -193,9 +193,8 @@ describe('copy quote', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'העתקת הצעה' }));
 
     // base(90) = 35,000 + 60 × 550 = 68,000 → rounded up to 70,000 (700 ₪, whole shekels show no decimals).
-    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
-      ['הצעת מחיר', '', 'ורד · M · עדינות · 90 דק׳', '', 'משך ביקור: 90 דק׳', 'סה״כ: 700 ₪'].join('\n'),
-    );
+    // Only the total is copied — the itemized detail was dropped as excessive (Aya, 2026-12-09).
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('סה״כ: 700 ₪');
     expect(await screen.findByText('ההצעה הועתקה')).toBeOnTheScreen();
     // save-quote adds the "שמירת הצעה" button; copying still works with no client, and saving stays disabled.
     expect(screen.getByRole('button', { name: 'שמירת הצעה' })).toBeDisabled();

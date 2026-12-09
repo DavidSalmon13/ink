@@ -281,7 +281,7 @@ function CalculatorEditor({ initialState, initialClient, editContext }: Calculat
     const multiple = state.items.length > 1;
 
     const onCopy = async () => {
-      await Clipboard.setStringAsync(copyQuoteText(quoteInput.items, breakdown));
+      await Clipboard.setStringAsync(copyQuoteText(breakdown));
       toast.show('ההצעה הועתקה');
     };
     body = (
