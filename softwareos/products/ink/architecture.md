@@ -57,3 +57,7 @@
 - **No hard deletes**: every table uses `deletedAt` (soft delete) so sync and restore stay consistent.
 - Pricing is computed on the device for an instant preview and again on the API when saving; both
   must agree (shared test vectors in the spec).
+- **Migrations are append-only**: never edit a `db/migration/V*.sql` that has shipped. Flyway checksums
+  every applied migration at startup, and a mismatch stops the API from booting (the Dec 9 production
+  crash, from edits to V3/V7). Put schema or seed changes in a new, higher-numbered migration. Don't reuse
+  a skipped number below the latest applied one (e.g. V8 after V9).
