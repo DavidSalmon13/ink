@@ -8,7 +8,7 @@
 
 - [x] T1 Add `V11__tattoo.sql` migration (apps/api/.../db/migration/) — table on the synced-entity base with the columns, FKs, two check constraints, and indexes from AC1
 - [x] T2 Add `tattoo/Tattoo.java` extending `common/SyncedEntity` with `sameAs`/`set` mirroring `Appointment.java`
-- [~] T3 Add `tattoo/TattooRepository.java` — `findLiveById`, `findLiveByClientId`, `findLiveByAppointmentId`, and the visible-list query (AC6)
+- [x] T3 Add `tattoo/TattooRepository.java` — `findLiveById`, `findLiveByClientId`, `findLiveByAppointmentId`, and the visible-list query (AC6)
 
 ## Service & endpoints
 
