@@ -1,7 +1,7 @@
 # Tattoo Photo
 
 > Epic: ../../epic.md
-> Status: shaped
+> Status: in-progress
 > Branch: feat/completed-tattoos/tattoo-photo
 > Covers: PUT /tattoos/{id}/photo, DELETE /tattoos/{id}/photo
 
@@ -50,7 +50,8 @@ Boundaries drawn deliberately:
    computed `done` flag). It succeeds for both appointment-linked and manual tattoos. A missing or
    soft-deleted tattoo id returns 404 `not_found`.
 2. AC2: The referenced attachment must be live and have `kind = 'tattoo_photo'`. An unknown or soft-deleted
-   attachment returns 404 `not_found`; a live attachment of the wrong kind returns 422 `validation_failed`.
+   attachment returns 404 `not_found`; a live attachment of the wrong kind returns 400 `validation_failed`
+   with `details.fields.attachmentId` (the app's `validation_failed` convention — 400 with `details.fields`).
 3. AC3: Attaching when the tattoo already has a *different* photo soft-deletes the previous attachment
    (replace/swap) before setting the new one. Attaching the attachment the tattoo already carries is a
    no-op that returns 200 with the unchanged record (idempotent).
@@ -129,3 +130,4 @@ without modifying the latter.
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-12-10 | David Schwartzman | created | Initial shaping | — |
+| 2026-12-10 | David Schwartzman | corrected | AC2 wrong-kind attachment: 422 → 400 `validation_failed` (`details.fields.attachmentId`), matching the app's `validation_failed` convention | T1 |
