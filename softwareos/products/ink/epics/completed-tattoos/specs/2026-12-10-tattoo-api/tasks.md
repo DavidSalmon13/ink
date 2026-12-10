@@ -20,7 +20,7 @@
 
 ## Mobile client
 
-- [ ] T9 Add `apps/mobile/src/api/tattoos.ts` — typed `save`/`get`/`listByClient`/`delete` over `ApiClient`, mirroring `appointments.ts` (AC9)
+- [x] T9 Add `apps/mobile/src/api/tattoos.ts` — typed `save`/`get`/`listByClient`/`delete` over `ApiClient`, mirroring `appointments.ts` (AC9)
 
 ## Verification
 
