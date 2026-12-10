@@ -16,7 +16,7 @@
 - [x] T5 Implement `syncForAppointment(appointment, items)` — reconcile-preserve-edits: create missing, soft-delete orphans by `(appointment_id, quote_item_id)`, leave survivors untouched; idempotent (AC3, AC4)
 - [x] T6 Implement `softDeleteForAppointment(appointmentId)` for appointment-delete cascade (AC7)
 - [x] T7 Add `tattoo/TattooController.java` + `TattooInput` DTO — PUT/GET/GET-list/DELETE, Bearer-guarded, rejecting `appointmentId`/`quoteItemId` on PUT (AC2, AC6, AC8)
-- [ ] T8 Hook `AppointmentService.save` → `syncForAppointment` and `AppointmentService.delete` → `softDeleteForAppointment`, reading the quote's items via EntityManager (cross-spec touch)
+- [x] T8 Hook `AppointmentService.save` → `syncForAppointment` and `AppointmentService.delete` → `softDeleteForAppointment`, reading the quote's items via EntityManager (cross-spec touch)
 
 ## Mobile client
 
