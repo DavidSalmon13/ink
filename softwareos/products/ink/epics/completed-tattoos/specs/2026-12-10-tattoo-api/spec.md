@@ -1,9 +1,9 @@
 # Tattoo API
 
 > Epic: ../../epic.md
-> Status: shaped
+> Status: in-progress
 > Branch: feat/completed-tattoos/tattoo-api
-> Covers: PUT /tattoos/{id}, GET /tattoos/{id}, GET /tattoos, DELETE /tattoos/{id}, apps/api/src/main/java/app/ink/api/tattoo/**, apps/api/src/main/resources/db/migration/V10__tattoo.sql, apps/mobile/src/api/tattoos.ts
+> Covers: PUT /tattoos/{id}, GET /tattoos/{id}, GET /tattoos, DELETE /tattoos/{id}, apps/api/src/main/java/app/ink/api/tattoo/**, apps/api/src/main/resources/db/migration/V11__tattoo.sql, apps/mobile/src/api/tattoos.ts
 
 ## Overview
 
@@ -51,7 +51,7 @@ Boundaries drawn deliberately:
 
 ## Acceptance Criteria
 
-1. AC1: `V10__tattoo.sql` creates the `tattoo` table on the synced-entity base (client-assigned
+1. AC1: `V11__tattoo.sql` creates the `tattoo` table on the synced-entity base (client-assigned
    UUID `id`, server-set `created_at`/`updated_at` timestamptz, nullable `deleted_at`, integer
    `version`) with: `client_id` not null referencing `client(id)`; `appointment_id` nullable
    referencing `appointment(id)`; `quote_item_id` uuid nullable (no FK — quote items are mutable
@@ -159,3 +159,4 @@ Mirror the `appointment` package end to end (`Appointment` / `AppointmentControl
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-12-10 | David Schwartzman | created | Initial shaping | — |
+| 2026-12-10 | David Schwartzman | corrected | Migration renamed `V10__tattoo.sql` → `V11__tattoo.sql` (V10 taken by `quote_design_minutes`) | T1 |

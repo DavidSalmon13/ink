@@ -1,7 +1,7 @@
 # Completed Tattoos & Gallery
 
 > Product: ../../mission.md
-> Status: planning
+> Status: in-progress
 > Created: 2026-12-10 · Roles planned: PM, Tech
 
 ## Summary
@@ -20,4 +20,4 @@ has a photo appears in an automatic work gallery, each photo shown exactly once 
 
 | Spec | Status | Branch |
 |---|---|---|
-| 2026-12-10-tattoo-api | shaped | feat/completed-tattoos/tattoo-api |
+| 2026-12-10-tattoo-api | in-progress | feat/completed-tattoos/tattoo-api |
