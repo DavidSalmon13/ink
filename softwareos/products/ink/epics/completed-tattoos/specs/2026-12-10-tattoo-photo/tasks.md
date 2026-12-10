@@ -16,12 +16,12 @@
 
 ## Mobile
 
-- [ ] T4 Add `attachTattooPhoto`, `removeTattooPhoto`, and `uploadAndAttachTattooPhoto` to
+- [x] T4 Add `attachTattooPhoto`, `removeTattooPhoto`, and `uploadAndAttachTattooPhoto` to
       `apps/mobile/src/api/tattoos.ts`, the last reusing `attachments.ts#uploadAttachment` (AC9)
 
 ## Verification
 
-- [ ] T5 Write Testcontainers integration tests (Postgres) — attach (both tattoo kinds), replace-swap,
+- [~] T5 Write Testcontainers integration tests (Postgres) — attach (both tattoo kinds), replace-swap,
       idempotency, wrong-kind/unknown attachment, single-use 409, remove, delete/appointment-delete cascade,
       re-save photo preservation, and auth — TDD, failing first, mapped to AC1–AC8 (testing skill)
 - [ ] T6 Run QA against acceptance criteria (qa skill)

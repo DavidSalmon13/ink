@@ -1,3 +1,4 @@
+import { uploadAttachment, type AttachmentMeta, type UploadBody } from '@/api/attachments';
 import type { ApiClient } from '@/api/client';
 
 /**
@@ -69,4 +70,39 @@ export function listTattoosByClient(api: ApiClient, clientId: string): Promise<T
 /** Soft-deletes a tattoo (tattoo-api AC7). Idempotent: deleting twice, or an unknown id, succeeds. */
 export function deleteTattoo(api: ApiClient, id: string): Promise<void> {
   return api.apiFetch<void>(`/tattoos/${id}`, { method: 'DELETE' });
+}
+
+/**
+ * Attaches an already-uploaded `tattoo_photo` attachment to a tattoo (tattoo-photo AC1), replacing any photo it
+ * already held (the swapped-out attachment is soft-deleted server-side). Works for appointment-linked and manual
+ * tattoos; re-attaching the same `attachmentId` is a no-op. Throws ApiError `not_found` (unknown tattoo or
+ * attachment), `validation_failed` (`details.fields.attachmentId` — not a tattoo photo), or `conflict` (the
+ * attachment already backs another tattoo). Returns the updated tattoo with its `photoAttachmentId` set.
+ */
+export function attachTattooPhoto(api: ApiClient, id: string, attachmentId: string): Promise<Tattoo> {
+  return api.apiFetch<Tattoo>(`/tattoos/${id}/photo`, { method: 'PUT', body: { attachmentId } });
+}
+
+/**
+ * Removes a tattoo's photo and soft-deletes its attachment (tattoo-photo AC5). Idempotent on a live tattoo
+ * (removing when there's no photo succeeds); throws ApiError `not_found` for an unknown or deleted tattoo.
+ */
+export function removeTattooPhoto(api: ApiClient, id: string): Promise<void> {
+  return api.apiFetch<void>(`/tattoos/${id}/photo`, { method: 'DELETE' });
+}
+
+/**
+ * The end-to-end photo flow (tattoo-photo AC9): records a `tattoo_photo` attachment and PUTs the bytes to its
+ * presigned URL, then attaches it to the tattoo. `meta` carries the mime type, size and optional dimensions;
+ * the `tattoo_photo` kind is set here. Returns the updated tattoo.
+ */
+export async function uploadAndAttachTattooPhoto(
+  api: ApiClient,
+  tattooId: string,
+  attachmentId: string,
+  meta: Omit<AttachmentMeta, 'kind'>,
+  body: UploadBody,
+): Promise<Tattoo> {
+  await uploadAttachment(api, attachmentId, { ...meta, kind: 'tattoo_photo' }, body);
+  return attachTattooPhoto(api, tattooId, attachmentId);
 }
