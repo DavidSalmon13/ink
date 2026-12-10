@@ -20,4 +20,4 @@ has a photo appears in an automatic work gallery, each photo shown exactly once 
 
 | Spec | Status | Branch |
 |---|---|---|
-| 2026-12-10-tattoo-api | in-progress | feat/completed-tattoos/tattoo-api |
+| 2026-12-10-tattoo-api | in-progress | feat/completed-tattoos/tattoo-api · [#107](https://github.com/DavidSalmon13/ink/pull/107) |

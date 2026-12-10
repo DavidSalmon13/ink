@@ -3,6 +3,7 @@
 > Epic: completed-tattoos
 > Spec: 2026-12-10-tattoo-api
 > Branch: feat/completed-tattoos/tattoo-api
+> PR: https://github.com/DavidSalmon13/ink/pull/107
 
 ## Schema & entity
 
