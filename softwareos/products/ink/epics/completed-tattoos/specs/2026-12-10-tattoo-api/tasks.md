@@ -25,4 +25,4 @@
 ## Verification
 
 - [x] T10 Write Testcontainers integration tests (Postgres) for auto-creation, reconcile/idempotency, done-computation, visible-list filtering, cascade soft-delete, and auth — TDD, mapped to AC2–AC8 (testing skill)
-- [ ] T11 Run QA against acceptance criteria (qa skill)
+- [x] T11 Run QA against acceptance criteria (qa skill)
