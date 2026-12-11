@@ -29,7 +29,9 @@ import jakarta.validation.constraints.Size;
  * soft-deletes it idempotently (AC7). Mirrors {@code AppointmentController}: {@link TattooService} holds the
  * logic, errors flow through the shared handler, and every route is Bearer-guarded by the global security
  * filter (AC8). Appointment-linked tattoos are server-owned (auto-created on appointment save) and are not
- * writable here.
+ * writable here, except for their one photo: {@code PUT /tattoos/{id}/photo} attaches or replaces it and
+ * {@code DELETE /tattoos/{id}/photo} removes it (tattoo-photo slice), for both appointment-linked and manual
+ * tattoos.
  */
 @RestController
 @RequestMapping("/tattoos")
@@ -62,6 +64,10 @@ class TattooController {
 			Integer actualMinutes, UUID photoAttachmentId, Instant completedAt, boolean done) {
 	}
 
+	/** The one already-uploaded {@code tattoo_photo} attachment to link to a tattoo (tattoo-photo AC1). */
+	record PhotoInput(@NotNull UUID attachmentId) {
+	}
+
 	private final TattooService service;
 
 	TattooController(TattooService service) {
@@ -87,6 +93,17 @@ class TattooController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void delete(@PathVariable UUID id) {
 		service.delete(id);
+	}
+
+	@PutMapping("/{id}/photo")
+	TattooView attachPhoto(@PathVariable UUID id, @Valid @RequestBody PhotoInput in) {
+		return service.attachPhoto(id, in.attachmentId());
+	}
+
+	@DeleteMapping("/{id}/photo")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void removePhoto(@PathVariable UUID id) {
+		service.removePhoto(id);
 	}
 
 }

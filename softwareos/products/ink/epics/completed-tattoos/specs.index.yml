@@ -14,3 +14,10 @@ specs:
       - apps/api/src/main/java/app/ink/api/tattoo/**
       - apps/api/src/main/resources/db/migration/V10__tattoo.sql
       - apps/mobile/src/api/tattoos.ts
+  - folder: 2026-12-10-tattoo-photo
+    slug: tattoo-photo
+    status: shaped
+    branch: feat/completed-tattoos/tattoo-photo
+    covers:
+      - "PUT /tattoos/{id}/photo"
+      - "DELETE /tattoos/{id}/photo"

@@ -8,9 +8,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.ink.api.attachment.Attachment;
 import app.ink.api.common.ApiException;
 import app.ink.api.common.VersionedWrites;
 import app.ink.api.tattoo.TattooController.TattooInput;
@@ -73,8 +75,84 @@ public class TattooService {
 		return tattoos.findVisibleByClientId(clientId, Instant.now()).stream().map(this::view).toList();
 	}
 
+	@Transactional
 	void delete(UUID id) {
+		cascadePhotoDelete(id);
 		writes.softDelete(Tattoo.class, id);
+	}
+
+	/**
+	 * Attach (or replace) the one photo a tattoo holds (tattoo-photo AC1–AC4). Works for both appointment-linked
+	 * and manual tattoos. Re-attaching the attachment already set is a no-op (no version bump). Replacing a
+	 * different photo soft-deletes the one it swaps out. The attachment must be a live {@code tattoo_photo} and
+	 * not already back another live tattoo.
+	 */
+	@Transactional
+	TattooView attachPhoto(UUID tattooId, UUID attachmentId) {
+		Tattoo t = requireLiveTattoo(tattooId);
+		if (attachmentId.equals(t.getPhotoAttachmentId())) {
+			return view(t);
+		}
+		requirePhotoAttachment(attachmentId);
+		requireAttachmentUnused(attachmentId, tattooId);
+		UUID previous = t.getPhotoAttachmentId();
+		t.setPhotoAttachmentId(attachmentId);
+		if (previous != null) {
+			writes.softDelete(Attachment.class, previous);
+		}
+		em.flush();
+		return view(t);
+	}
+
+	/** Remove the tattoo's photo and soft-delete its attachment (tattoo-photo AC5); idempotent on a live tattoo. */
+	@Transactional
+	void removePhoto(UUID tattooId) {
+		Tattoo t = requireLiveTattoo(tattooId);
+		UUID photo = t.getPhotoAttachmentId();
+		if (photo != null) {
+			t.setPhotoAttachmentId(null);
+			writes.softDelete(Attachment.class, photo);
+			em.flush();
+		}
+	}
+
+	/** The live tattoo, or 404 (tattoo-photo AC1, AC5). A managed entity, so photo edits flush. */
+	private Tattoo requireLiveTattoo(UUID id) {
+		Tattoo t = em.find(Tattoo.class, id);
+		if (t == null || t.isDeleted()) {
+			throw new ApiException.NotFound();
+		}
+		return t;
+	}
+
+	/** 404 when the attachment is unknown/soft-deleted; 400 {@code validation_failed} when it isn't a photo (AC2). */
+	private void requirePhotoAttachment(UUID attachmentId) {
+		Attachment a = em.find(Attachment.class, attachmentId);
+		if (a == null || a.isDeleted()) {
+			throw new ApiException.NotFound();
+		}
+		if (!"tattoo_photo".equals(a.getKind())) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "validation_failed", "Some fields are invalid",
+					Map.of("fields", Map.of("attachmentId", "must reference a tattoo photo")));
+		}
+	}
+
+	/** 409 {@code conflict} when the attachment already backs another live tattoo — one photo per tattoo (AC4). */
+	private void requireAttachmentUnused(UUID attachmentId, UUID tattooId) {
+		boolean usedElsewhere = !em.createNativeQuery(
+				"select 1 from tattoo where photo_attachment_id = :aid and deleted_at is null and id <> :tid")
+				.setParameter("aid", attachmentId).setParameter("tid", tattooId).getResultList().isEmpty();
+		if (usedElsewhere) {
+			throw new ApiException(HttpStatus.CONFLICT, "conflict", "That photo is already attached to another tattoo");
+		}
+	}
+
+	/** Soft-delete a live tattoo's photo attachment, if any, before the tattoo itself is soft-deleted (AC6). */
+	private void cascadePhotoDelete(UUID tattooId) {
+		Tattoo t = em.find(Tattoo.class, tattooId);
+		if (t != null && !t.isDeleted() && t.getPhotoAttachmentId() != null) {
+			writes.softDelete(Attachment.class, t.getPhotoAttachmentId());
+		}
 	}
 
 	/**
@@ -126,6 +204,9 @@ public class TattooService {
 	@Transactional
 	public void softDeleteForAppointment(UUID appointmentId) {
 		for (Tattoo t : tattoos.findLiveByAppointmentId(appointmentId)) {
+			if (t.getPhotoAttachmentId() != null) {
+				writes.softDelete(Attachment.class, t.getPhotoAttachmentId());
+			}
 			writes.softDelete(Tattoo.class, t.getId());
 		}
 		em.flush();

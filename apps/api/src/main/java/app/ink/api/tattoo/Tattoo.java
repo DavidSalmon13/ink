@@ -120,6 +120,11 @@ class Tattoo extends SyncedEntity {
 		return photoAttachmentId;
 	}
 
+	/** Sets (or clears, with {@code null}) the one photo this tattoo holds — the tattoo-photo slice's write. */
+	void setPhotoAttachmentId(UUID photoAttachmentId) {
+		this.photoAttachmentId = photoAttachmentId;
+	}
+
 	Instant getCompletedAt() {
 		return completedAt;
 	}
