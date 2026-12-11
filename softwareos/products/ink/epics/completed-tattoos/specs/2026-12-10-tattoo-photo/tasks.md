@@ -25,4 +25,6 @@
       idempotency, wrong-kind/unknown attachment, single-use 409, remove, delete/appointment-delete cascade,
       re-save photo preservation, and auth — TDD, failing first, mapped to AC1–AC8 (testing skill)
       _(written + compiling; not run locally — Docker unavailable, setup-mode waiver, CI to confirm green)_
-- [ ] T6 Run QA against acceptance criteria (qa skill)
+- [x] T6 Run QA against acceptance criteria (qa skill)
+      _(qa-report.md: PASS WITH NOTES, setup mode — all 10 ACs verified by inspection + mapped IT;
+      API ITs not run locally (Docker/CI), one unrelated pre-existing mobile theme-test EOL failure)_
