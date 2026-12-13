@@ -21,3 +21,9 @@ specs:
     covers:
       - "PUT /tattoos/{id}/photo"
       - "DELETE /tattoos/{id}/photo"
+  - folder: 2026-12-13-tattoos-tab
+    slug: tattoos-tab
+    status: shaped
+    branch: feat/completed-tattoos/tattoos-tab
+    covers:
+      - apps/mobile/src/features/tattoos/**
