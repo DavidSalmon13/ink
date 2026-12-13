@@ -106,3 +106,4 @@ Display rules from the data: `done` is server-computed on each `Tattoo`; duratio
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-12-13 | David Schwartzman | created | Initial shaping (frontend-only; add-form/empty-state/delete have no mockup — built from design-system) | — |
+| 2026-12-13 | David Schwartzman | deviation | TattooRow fidelity gaps vs `ClientCard.html`: (1) meta date omitted for appointment-linked tattoos — the API returns `completedAt = null` for them (effective date is server-side ordering only), so only manual tattoos show a date (owner-approved during T4); (2) no camera/upload glyph in the Icon set, so the empty-thumb placeholder and "העלאת תמונה" button use `plus`; (3) the green "בוצע" status uses `StatusDot status="available"` (green) since the `done` token is red and StatusDot takes no custom colour, and `src/ui` is out of this spec's covers | T4 |

@@ -1,12 +1,31 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { AttachmentMeta, UploadBody } from '@/api/attachments';
+import { getDownloadUrl, type AttachmentMeta, type UploadBody } from '@/api/attachments';
 import { ApiError, NetworkError } from '@/api/client';
 import { removeTattooPhoto, uploadAndAttachTattooPhoto, type Tattoo } from '@/api/tattoos';
 import { useApiClient } from '@/auth/AuthProvider';
 import { useToast } from '@/ui';
 
-import { tattooDetailKey, tattooListKey } from './useClientTattoos';
+import { tattooDetailKey, tattooListKey, tattoosKey } from './useClientTattoos';
+
+/** A tattoo photo's presigned download URL, keyed by attachment so the `TattooRow` thumbnail can render it. */
+export const tattooPhotoUrlKey = (attachmentId: string) =>
+  [...tattoosKey, 'photo-url', attachmentId] as const;
+
+/**
+ * Resolves a tattoo photo's presigned download URL for the row thumbnail (tattoos-tab AC1). Disabled when the
+ * tattoo has no photo. The URL is valid 15 minutes server-side, so it is treated as fresh for 10 — comfortably
+ * inside that window — and refetched afterwards rather than served stale.
+ */
+export function useTattooPhotoUrl(attachmentId: string | null) {
+  const api = useApiClient();
+  return useQuery({
+    queryKey: tattooPhotoUrlKey(attachmentId ?? 'none'),
+    queryFn: () => getDownloadUrl(api, attachmentId as string),
+    enabled: attachmentId != null,
+    staleTime: 10 * 60 * 1000,
+  });
+}
 
 export const PHOTO_SAVED_MESSAGE = 'התמונה נשמרה';
 export const PHOTO_REMOVED_MESSAGE = 'התמונה הוסרה';
