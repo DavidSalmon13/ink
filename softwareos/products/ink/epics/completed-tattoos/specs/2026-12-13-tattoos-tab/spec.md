@@ -1,7 +1,7 @@
 # Tattoos Tab
 
 > Epic: ../../epic.md
-> Status: shaped
+> Status: in-progress
 > Branch: feat/completed-tattoos/tattoos-tab
 > Covers: apps/mobile/src/features/tattoos/**
 

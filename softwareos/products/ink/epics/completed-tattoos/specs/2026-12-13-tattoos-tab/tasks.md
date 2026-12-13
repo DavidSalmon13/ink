@@ -6,9 +6,9 @@
 
 ## Data layer
 
-- [ ] T1 Add features/tattoos/useClientTattoos.ts — query keys + list query (listTattoosByClient) + useDeleteTattoo mutation
-- [ ] T2 Add features/tattoos/useSaveTattoo.ts — save mutation with toast + validation_failed/version_conflict/network handling
-- [ ] T3 Add photo hook/handlers over uploadAndAttachTattooPhoto + removeTattooPhoto (verify/add image picker)
+- [x] T1 Add features/tattoos/useClientTattoos.ts — query keys + list query (listTattoosByClient) + useDeleteTattoo mutation
+- [~] T2 Add features/tattoos/useSaveTattoo.ts — save mutation with toast + validation_failed/version_conflict/network handling
+- [~] T3 Add photo hook/handlers over uploadAndAttachTattooPhoto + removeTattooPhoto (verify/add image picker)
 
 ## UI
 
