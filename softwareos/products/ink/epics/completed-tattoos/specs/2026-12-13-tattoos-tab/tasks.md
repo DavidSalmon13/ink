@@ -13,7 +13,7 @@
 ## UI
 
 - [x] T4 Add features/tattoos/TattooRow.tsx — thumbnail/empty placeholder, title, meta line, status/upload row (per ClientCard.html .card.tat)
-- [~] T5 Add features/tattoos/ClientTattoos.tsx — states ladder + list + add button + delete-confirm modal
+- [x] T5 Add features/tattoos/ClientTattoos.tsx — states ladder + list + add button + delete-confirm modal
 - [x] T6 Add features/tattoos/TattooFormModal.tsx — manual historical tattoo (description + completedAt required, bodyPlacement/actualMinutes optional)
 - [ ] T7 Wire photo-upload UI (picker → upload → attach/replace/remove) into TattooRow
 - [ ] T8 Mount <ClientTattoos clientId={c.id} /> at ClientCard.tsx:225 and add features/tattoos/index.ts barrel
