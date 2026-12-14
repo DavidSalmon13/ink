@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
 import type { Tattoo } from '@/api/tattoos';
-import { WIDE_MIN_WIDTH } from '@/features/clients/ClientsList';
 import { Text, useTheme } from '@/theme';
 import { Button, EmptyState, ErrorState, LoadingState, Modal, useToast } from '@/ui';
 
@@ -28,6 +27,9 @@ export interface ClientTattoosProps {
  * from `src/ui` components and theme tokens only (recorded deviation). Photo upload/replace/remove is wired by the
  * photo-upload slice; here the row's "העלאת תמונה" affordance renders but its handler is attached later.
  */
+/** iPad widths and up lay the tattoos out as the `.tgrid` grid; below this they stack (matches the 768 breakpoint
+ * the calculator / calendar / clients screens use). */
+const WIDE_MIN_WIDTH = 768;
 /** Columns in the iPad `.tgrid` tattoo grid (ClientCard.ipad.html). */
 const GRID_COLUMNS = 3;
 
