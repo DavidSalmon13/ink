@@ -29,7 +29,13 @@
       ],
       "expo-secure-store",
       "expo-local-authentication",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "האפליקציה ניגשת לתמונות כדי לצרף תמונת קעקוע לכרטיס הלקוח."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

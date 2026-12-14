@@ -20,6 +20,7 @@ import {
   type IconName,
 } from '@/ui';
 import { ClientQuotes } from '@/features/quotes';
+import { ClientTattoos } from '@/features/tattoos';
 
 import { ClientFormModal } from '../ClientFormModal';
 import { clientsKey } from '../useClients';
@@ -222,7 +223,7 @@ export function ClientCard({ id, onGone, pane = false, onBack }: ClientCardProps
         style={{ marginTop: cardMetrics.tabsMarginTop, paddingHorizontal: pane ? 0 : inset, marginHorizontal: pane ? inset : 0 }}
       />
       <View style={{ paddingHorizontal: inset, marginTop: cardMetrics.bodyMarginTop }}>
-        {tab === 'tattoos' ? <EmptyState title="עדיין אין קעקועים" /> : null}
+        {tab === 'tattoos' ? <ClientTattoos clientId={c.id} /> : null}
         {tab === 'quotes' ? <ClientQuotes clientId={c.id} /> : null}
         {tab === 'notes' ? (
           c.notes ? (

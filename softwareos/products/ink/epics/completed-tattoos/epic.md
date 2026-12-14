@@ -22,3 +22,4 @@ has a photo appears in an automatic work gallery, each photo shown exactly once 
 |---|---|---|
 | 2026-12-10-tattoo-api | in-progress | feat/completed-tattoos/tattoo-api · [#107](https://github.com/DavidSalmon13/ink/pull/107) |
 | 2026-12-10-tattoo-photo | in-progress | feat/completed-tattoos/tattoo-photo · [#108](https://github.com/DavidSalmon13/ink/pull/108) |
+| 2026-12-13-tattoos-tab | in-progress | feat/completed-tattoos/tattoos-tab · [#109](https://github.com/DavidSalmon13/ink/pull/109) |
