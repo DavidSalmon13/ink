@@ -1,8 +1,9 @@
 import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import type { Tattoo } from '@/api/tattoos';
+import { WIDE_MIN_WIDTH } from '@/features/clients/ClientsList';
 import { Text, useTheme } from '@/theme';
 import { Button, EmptyState, ErrorState, LoadingState, Modal, useToast } from '@/ui';
 
@@ -27,6 +28,9 @@ export interface ClientTattoosProps {
  * from `src/ui` components and theme tokens only (recorded deviation). Photo upload/replace/remove is wired by the
  * photo-upload slice; here the row's "העלאת תמונה" affordance renders but its handler is attached later.
  */
+/** Columns in the iPad `.tgrid` tattoo grid (ClientCard.ipad.html). */
+const GRID_COLUMNS = 3;
+
 export function ClientTattoos({ clientId }: ClientTattoosProps) {
   const t = useTheme();
   const toast = useToast();
@@ -37,6 +41,13 @@ export function ClientTattoos({ clientId }: ClientTattoosProps) {
   const [pending, setPending] = useState<Tattoo | null>(null);
   const [photoMenu, setPhotoMenu] = useState<Tattoo | null>(null);
   const [adding, setAdding] = useState(false);
+
+  // iPad lays the list out as a 3-column `.tgrid`; iPhone keeps the single-column stack (AC1, AC9).
+  const { width } = useWindowDimensions();
+  const grid = width >= WIDE_MIN_WIDTH;
+  const [gridWidth, setGridWidth] = useState(0);
+  const cellWidth =
+    gridWidth > 0 ? (gridWidth - t.spacing.md * (GRID_COLUMNS - 1)) / GRID_COLUMNS : undefined;
 
   const confirmDelete = async () => {
     if (!pending) return;
@@ -88,6 +99,23 @@ export function ClientTattoos({ clientId }: ClientTattoosProps) {
     <View style={{ gap: t.spacing.sm }}>
       {tattoos.data.length === 0 ? (
         <EmptyState title="עדיין אין קעקועים" />
+      ) : grid ? (
+        <View
+          onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.md }}
+        >
+          {tattoos.data.map((tattoo) => (
+            <View key={tattoo.id} style={{ width: cellWidth }}>
+              <TattooRow
+                tattoo={tattoo}
+                layout="grid"
+                onUploadPhoto={(tt) => void uploadPhoto(tt)}
+                onEditPhoto={setPhotoMenu}
+                onDelete={setPending}
+              />
+            </View>
+          ))}
+        </View>
       ) : (
         tattoos.data.map((tattoo) => (
           <TattooRow

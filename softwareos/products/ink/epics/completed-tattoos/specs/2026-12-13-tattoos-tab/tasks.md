@@ -17,7 +17,7 @@
 - [x] T6 Add features/tattoos/TattooFormModal.tsx — manual historical tattoo (description + completedAt required, bodyPlacement/actualMinutes optional)
 - [x] T7 Wire photo-upload UI (picker → upload → attach/replace/remove) into TattooRow
 - [x] T8 Mount <ClientTattoos clientId={c.id} /> at ClientCard.tsx:225 and add features/tattoos/index.ts barrel
-- [ ] T9 Design-fidelity pass — compare against ClientCard.html/.ipad.html on simulator; record no-mockup deviations in spec Changelog
+- [x] T9 Design-fidelity pass — compare against ClientCard.html/.ipad.html on simulator; record no-mockup deviations in spec Changelog
 
 ## Verification
 
