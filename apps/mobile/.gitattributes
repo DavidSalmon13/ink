@@ -1,0 +1,5 @@
+# The theme tokens are generated with LF newlines by scripts/gen-theme.ts, and
+# __tests__/theme/gen-theme.test.ts compares the committed file byte-for-byte against
+# renderTheme()'s LF output. Pin it to LF so core.autocrlf=true checkouts (Windows) don't
+# rewrite it to CRLF and fail that test locally.
+src/theme/tokens.generated.ts text eol=lf
