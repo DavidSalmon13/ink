@@ -27,6 +27,7 @@ export function useTattooPhotoUrl(attachmentId: string | null) {
   });
 }
 
+export const PHOTO_PERMISSION_MESSAGE = 'אין הרשאה לגשת לתמונות.';
 export const PHOTO_SAVED_MESSAGE = 'התמונה נשמרה';
 export const PHOTO_REMOVED_MESSAGE = 'התמונה הוסרה';
 export const PHOTO_CONFLICT_MESSAGE = 'התמונה כבר משויכת לקעקוע אחר.';
