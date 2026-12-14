@@ -3,6 +3,7 @@
 > Epic: completed-tattoos
 > Spec: 2026-12-13-tattoos-tab
 > Branch: feat/completed-tattoos/tattoos-tab
+> PR: https://github.com/DavidSalmon13/ink/pull/109
 
 ## Data layer
 
