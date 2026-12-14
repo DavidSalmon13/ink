@@ -29,11 +29,11 @@
 
 | # | Severity | Issue | Route |
 |---|---|---|---|
-| 1 | med | `__tests__/theme/gen-theme.test.ts` fails — `src/theme/tokens.generated.ts` has drifted from `tokens.json`. Pre-existing on the branch, outside this spec's covers (`features/tattoos/**`). Will block the `pr` skill's verification until cleared (`npm run gen:theme`). | chore / `/hotfix` (theme) |
+| 1 | med | `__tests__/theme/gen-theme.test.ts` failed locally — **not** content drift: the committed blob is LF and CI was green, but `core.autocrlf=true` with no `.gitattributes` checked the file out as CRLF on this Windows machine, failing the byte-for-byte compare. **Resolved** post-QA by pinning `src/theme/tokens.generated.ts` to `eol=lf` via `apps/mobile/.gitattributes` (commit `eef5396`); the full suite is now green. | resolved (chore) |
 
 ## Notes
 
-- Verdict is **PASS WITH NOTES** under **setup** mode: all 9 ACs of this spec pass and the spec's own tests/typecheck/lint are green. The single failing test is pre-existing theme-generator drift unrelated to this spec; it is not part of the tattoos-tab contract, so it does not fail this spec — but it must be cleared before opening the PR, since `pr` runs the full suite.
+- Verdict is **PASS WITH NOTES** under **setup** mode: all 9 ACs of this spec pass and the spec's own tests/typecheck/lint are green. The single failing test was an unrelated line-ending artifact (see Issue #1), resolved post-QA by the `.gitattributes` pin — the full suite is now green on this machine.
 - AC7 and AC9 are verified by inspection (with `file:line`) rather than dedicated tests — they are display/stylistic invariants. AC7's `actualMinutes` rendering is also exercised incidentally (the `WITH_PHOTO` fixture carries `actualMinutes: 75`).
 - Design-fidelity (T9): the iPhone `.card.tat` row and iPad `.tgrid` 3-column layout are implemented; the simulator-screenshot step of design-fidelity "Done means #3" was waived in setup mode (no iOS simulator on the Windows host) and recorded in the spec Changelog — on-device/iPad visual verification remains for a Mac.
 - The date segment in the meta line is rendered as a plain string (not wrapped in `<Num>`), mirroring the cited `QuoteRow` template; it renders left-to-right correctly. Durations/counts use `<Num>` isolation.
