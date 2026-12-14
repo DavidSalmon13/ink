@@ -22,4 +22,4 @@
 ## Verification
 
 - [x] T10 Write tests for the tattoos tab (list states, add-form validation, delete confirm, photo attach) (testing skill)
-- [ ] T11 Run QA against acceptance criteria (qa skill)
+- [x] T11 Run QA against acceptance criteria (qa skill)
