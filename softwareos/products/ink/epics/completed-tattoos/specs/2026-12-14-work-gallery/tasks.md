@@ -20,4 +20,4 @@
 ## Verification
 
 - [x] T8 Write tests (testing skill): API Testcontainers for AC1–AC3 (each photo once; excludes no-photo/future/cancelled/soft-deleted; no price; auth) + mobile jest for `useGallery`/grid
-- [ ] T9 Run QA against acceptance criteria (qa skill)
+- [x] T9 Run QA against acceptance criteria (qa skill)
