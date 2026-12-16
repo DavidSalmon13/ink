@@ -12,7 +12,7 @@
 ## Mobile
 
 - [x] T3 Add typed client `apps/mobile/src/api/gallery.ts` — `GalleryItem` + `listGallery(api)` over `ApiClient`
-- [~] T4 Add `features/gallery/useGallery.ts` — React Query `useQuery` + `galleryKey`
+- [x] T4 Add `features/gallery/useGallery.ts` — React Query `useQuery` + `galleryKey`
 - [ ] T5 Build `GalleryGrid.tsx` + `GalleryCell.tsx` — responsive square grid (SketchLibrary analog + tattoos-tab iPad breakpoint); cell resolves its photo via the `useTattooPhoto` presigned-url pattern
 - [ ] T6 Add `PhotoLightbox.tsx` (full-screen viewer) + states ladder (loading / error+retry / empty) + `index.ts` barrel
 - [ ] T7 Replace the placeholder in `apps/mobile/app/(tabs)/gallery.tsx` with `<GalleryGrid />`
