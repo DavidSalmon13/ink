@@ -27,3 +27,13 @@ specs:
     branch: feat/completed-tattoos/tattoos-tab
     covers:
       - apps/mobile/src/features/tattoos/**
+  - folder: 2026-12-14-work-gallery
+    slug: work-gallery
+    status: shaped
+    branch: feat/completed-tattoos/work-gallery
+    covers:
+      - "GET /gallery"
+      - apps/api/src/main/java/app/ink/api/gallery/**
+      - apps/mobile/src/api/gallery.ts
+      - apps/mobile/src/features/gallery/**
+      - apps/mobile/app/(tabs)/gallery.tsx
