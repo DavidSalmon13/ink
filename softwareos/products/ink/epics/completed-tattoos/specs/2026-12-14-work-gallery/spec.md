@@ -119,3 +119,4 @@ no field in the payload or UI is monetary.
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-12-14 | David Schwartzman | created | Initial shaping (Both). No Gallery.html mockup — grid built from design-system (SketchLibrary analog + tattoos-tab iPad breakpoint); lightbox + empty state have no mockup | — |
+| 2026-12-16 | David Schwartzman | deviation | No-mockup choices made during build: grid is the `SketchLibrary` `.thumb.sq` analog at 3 columns on iPhone, widened to 5 on iPad (the `tattoos-tab` 768 breakpoint); the lightbox is the design-system `Modal` (centered card over the scrim, not an edge-to-edge viewer); loading/error/empty use the shared `LoadingState`/`ErrorState`/`EmptyState` ladder with Hebrew wording "עדיין אין עבודות בגלריה" (empty) and "לא הצלחנו לטעון את הגלריה" (error) | T5, T6 |
