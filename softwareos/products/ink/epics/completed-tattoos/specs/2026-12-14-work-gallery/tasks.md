@@ -7,7 +7,7 @@
 ## API
 
 - [x] T1 Save spec documentation (spec.md, tasks.md, standards.md, references.md) + update epic.md & specs.index.yml
-- [ ] T2 Add `gallery/` package: `GalleryController` (`GET /gallery`, Bearer-guarded), `GalleryService` + join query (live + has-photo + completed, each once, newest-first), `GalleryItem` DTO (no price) — `apps/api/src/main/java/app/ink/api/gallery/**`
+- [x] T2 Add `gallery/` package: `GalleryController` (`GET /gallery`, Bearer-guarded), `GalleryService` + join query (live + has-photo + completed, each once, newest-first), `GalleryItem` DTO (no price) — `apps/api/src/main/java/app/ink/api/gallery/**`
 
 ## Mobile
 

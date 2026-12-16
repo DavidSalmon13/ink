@@ -1,7 +1,7 @@
 # Work Gallery
 
 > Epic: ../../epic.md
-> Status: shaped
+> Status: in-progress
 > Branch: feat/completed-tattoos/work-gallery
 > Covers: GET /gallery, apps/api/src/main/java/app/ink/api/gallery/**, apps/mobile/src/api/gallery.ts, apps/mobile/src/features/gallery/**, apps/mobile/app/(tabs)/gallery.tsx
 
