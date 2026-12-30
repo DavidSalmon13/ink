@@ -27,4 +27,4 @@ This is roadmap #6, the first epic whose UI already has both mockups (`SketchLib
 
 | Spec | Status | Branch |
 |---|---|---|
-| _none yet — shape the first with /shape-spec (candidate: `sketch-api`)_ | | |
+| 2026-12-30-sketch-api | in-progress | feat/sketch-library/sketch-api |
