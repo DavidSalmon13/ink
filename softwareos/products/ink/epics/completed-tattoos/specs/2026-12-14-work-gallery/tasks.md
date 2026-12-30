@@ -3,6 +3,7 @@
 > Epic: completed-tattoos
 > Spec: 2026-12-14-work-gallery
 > Branch: feat/completed-tattoos/work-gallery
+> PR: https://github.com/DavidSalmon13/ink/pull/110
 
 ## API
 
