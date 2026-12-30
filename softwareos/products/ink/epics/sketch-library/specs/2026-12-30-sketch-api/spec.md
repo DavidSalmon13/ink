@@ -65,8 +65,9 @@ Boundaries drawn deliberately:
    duplicate row. The input carries `title` (≤ 120), optional `tags`, optional `notes`, `status`
    (`available` | `reserved`), `reservedForClientId`, and optional `imageAttachmentId`.
 3. AC3: Reservation integrity is enforced at **both** layers: `status = reserved` with no
-   `reservedForClientId`, or a `reservedForClientId` on a non-`reserved` sketch, returns 422
-   `validation_failed`; a `reservedForClientId` must reference a live client (else 422). The DB check
+   `reservedForClientId`, or a `reservedForClientId` on a non-`reserved` sketch, returns 400
+   `validation_failed` (the shared code for field errors; see Changelog) with the offending field in
+   `details.fields`; a `reservedForClientId` must reference a live client (else the same). The DB check
    constraint is the backstop. `status = 'done'` is rejected on input (it is computed, not set).
 4. AC4: `GET /sketches/{id}` returns the sketch with a **computed** effective `status`: `done` when a
    live, completed tattoo references it (`tattoo.sketch_id = id` AND the tattoo is completed by the
@@ -139,3 +140,4 @@ Mirror the `tattoo` package end to end (`Tattoo` / `TattooController` / `TattooS
 | Date | Author | Type | Change | Ref |
 |---|---|---|---|---|
 | 2026-12-30 | David Schwartzman | created | Initial shaping (backend resource + deferred sketch_id FKs; done computed via the tattoo-api predicate) | — |
+| 2026-12-30 | David Schwartzman | corrected | AC3 field errors return **400** `validation_failed`, not 422 — the shared code the API already uses for field errors (`GlobalExceptionHandler`); kept the two-layer enforcement and `details.fields` shape | T6 |
