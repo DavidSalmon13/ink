@@ -17,4 +17,4 @@
 ## Verification
 
 - [x] T4 Add `apps/mobile/__tests__/home-upcoming.test.tsx` — selector (filter scheduled & !passed, sort asc, cap 3; excludes passed/cancelled) + render (rows with name + description, empty state, client-name join + fallback) — AC1–AC4; 5/5 green, typecheck + lint clean
-- [ ] T5 Run QA against acceptance criteria (qa skill)
+- [x] T5 Run QA against acceptance criteria (qa skill) — PASS WITH NOTES (setup); qa-report.md written. AC6 fidelity by inspection (no iOS simulator on host)
