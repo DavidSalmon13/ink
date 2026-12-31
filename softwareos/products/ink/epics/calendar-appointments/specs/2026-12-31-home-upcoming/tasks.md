@@ -1,0 +1,20 @@
+# Tasks — Home Upcoming Appointments
+
+> Epic: calendar-appointments
+> Spec: 2026-12-31-home-upcoming
+> Branch: feat/calendar-appointments/home-upcoming
+
+## Documentation
+
+- [x] T0 Save spec documentation (spec.md, tasks.md, standards.md, references.md) + update epic.md Specs table + specs.index.yml
+
+## Home upcoming list
+
+- [ ] T1 Add `src/features/home/useUpcomingAppointments.ts` — `useQuery` (key `['appointments','upcoming']`) over `listAppointmentsByRange(api, dayRange(now).from, now+1yr)`; `select` filters `status==='scheduled' && !passed`, sorts by `startAt` asc, caps to 3; pair with `useClientNames()` (AC1, AC3)
+- [ ] T2 Add `src/features/home/UpcomingAppointments.tsx` (+ `index.ts` barrel) — rows per `design/pages/Home.html` (time + duration `Num`, accent bar, name + description, chevron → `/calendar`), local `formatDurationMinutes` helper, "אין תורים קרובים" empty state, loading handling; tokens/`src/ui` only (AC2, AC4, AC6)
+- [ ] T3 Edit `apps/mobile/app/(tabs)/index.tsx` — render `<UpcomingAppointments />` through the section slot, removing the hardcoded empty state; header/"עוד"/nav unchanged (AC5) — app-shell related touch (noted in references.md, not claimed in Covers)
+
+## Verification
+
+- [ ] T4 Add `apps/mobile/__tests__/home-upcoming.test.tsx` — selector (filter scheduled & !passed, sort asc, cap 3; excludes passed/cancelled) + render (3 rows soonest-first, empty state, client-name join + fallback) (testing skill) — AC1–AC4
+- [ ] T5 Run QA against acceptance criteria (qa skill)
