@@ -1,7 +1,7 @@
 # Home Upcoming Appointments
 
 > Epic: ../../epic.md
-> Status: shaped
+> Status: in-progress
 > Branch: feat/calendar-appointments/home-upcoming
 > Covers: apps/mobile/src/features/home/**
 

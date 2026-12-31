@@ -42,7 +42,7 @@ specs:
       - 'additive touches to apps/mobile/src/features/quotes/QuoteRow.tsx + ClientQuotes.tsx (client-quotes)'
   - folder: 2026-12-31-home-upcoming
     slug: home-upcoming
-    status: shaped
+    status: in-progress
     branch: feat/calendar-appointments/home-upcoming
     covers:
       - apps/mobile/src/features/home/**

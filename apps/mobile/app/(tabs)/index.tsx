@@ -2,8 +2,9 @@ import { useRouter, type Href } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { UpcomingAppointments } from '@/features/home';
 import { componentMetrics, fontFace, Text, useTheme } from '@/theme';
-import { Button, Card, EmptyState, Icon, IconButton, SectionHeader, type IconName } from '@/ui';
+import { Button, Card, Icon, IconButton, SectionHeader, type IconName } from '@/ui';
 import { formatHomeDate } from '@/ui/hebrewDate';
 
 const m = componentMetrics.home;
@@ -57,16 +58,12 @@ export default function Home() {
         <IconButton icon="settings" accessibilityLabel="הגדרות" onPress={() => router.navigate('/settings')} />
       </View>
 
-      {/* התורים הקרובים · היום — empty until the Calendar epic */}
+      {/* התורים הקרובים · היום — the next upcoming appointments (home-upcoming spec) */}
       <SectionHeader
         title="התורים הקרובים · היום"
         action={<Button variant="ghost" small label="הכול" onPress={() => router.navigate('/calendar')} />}
       />
-      <EmptyState
-        style={{ marginHorizontal: pad }}
-        title="אין תורים היום"
-        action={<Button small icon="plus" label="תור חדש" onPress={() => router.navigate('/calendar')} />}
-      />
+      <UpcomingAppointments />
 
       {/* עוד — secondary grid, 2 per row */}
       <SectionHeader title="עוד" />
