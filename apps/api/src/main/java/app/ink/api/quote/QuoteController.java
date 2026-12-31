@@ -42,7 +42,10 @@ class QuoteController {
 	record QuoteItemInput(
 			@NotNull UUID id,
 			@PositiveOrZero int position,
-			@NotBlank @Size(max = 200) String description,
+			// Blank allowed: the calculator prices an item from its size/detail/shading/placement and leaves the
+			// description optional (the DB column is not-null with only a length cap). @NotBlank here rejected the
+			// normal "priced but not described" offer, so a save never went through (offer-save-blank-description).
+			@NotNull @Size(max = 200) String description,
 			@NotNull @Pattern(regexp = "XS|S|M|L|XL") String size,
 			@NotNull @Pattern(regexp = "minimal|medium|detailed|complex") String detailLevel,
 			@NotNull @Pattern(regexp = "none|light|full") String shading,

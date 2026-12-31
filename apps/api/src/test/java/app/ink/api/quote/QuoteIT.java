@@ -372,6 +372,25 @@ class QuoteIT {
         assertThat(fields(res)).containsKey("clientId");
     }
 
+    /**
+     * Regression (offer-save-blank-description): an item with a blank description must save, not 400. The
+     * calculator prices a tattoo from size/detail/shading/placement and leaves the description optional
+     * (AC6 even defaults the quote title from the — possibly all-blank — descriptions), and the DB column is
+     * not-null with only a length check, so an empty string is valid. The item DTO used to be `@NotBlank`,
+     * which rejected the normal "priced but not described" offer and meant a save never went through.
+     */
+    @Test
+    void anItemWithABlankDescriptionSaves() {
+        UUID client = createClient("יעל");
+        Map<String, Object> item = item(0, "M", "medium", "none", "forearm", "ready_sketch");
+        item.put("description", "");
+
+        ResponseEntity<Map<String, Object>> res = putQuote(UUID.randomUUID(), quote(client, "תמחור מהיר", item));
+
+        assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(items(res.getBody()).get(0)).containsEntry("description", "");
+    }
+
     @Test
     void anUnknownOrDeletedClientIs404() {
         ResponseEntity<Map<String, Object>> unknown = putQuote(UUID.randomUUID(),
