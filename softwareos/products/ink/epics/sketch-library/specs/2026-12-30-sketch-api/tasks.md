@@ -23,4 +23,4 @@
 ## Verification
 
 - [x] T8 Write Testcontainers integration tests (Postgres) for versioned create/update + retry/conflict, reserved↔client validation (both layers), done-computation via a completed tattoo, status/`q` list filtering, soft-delete, and auth — TDD, mapped to AC2–AC8 (testing skill) — written; runs in CI (Docker not available on this Windows host)
-- [ ] T9 Run QA against acceptance criteria (qa skill)
+- [x] T9 Run QA against acceptance criteria (qa skill) — PASS WITH NOTES (setup); qa-report.md written. AC10 pending CI (Docker absent locally — Testcontainers IT not run here)
